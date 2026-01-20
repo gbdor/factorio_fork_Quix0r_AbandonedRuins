@@ -155,6 +155,9 @@ local function spawn_entity(expression, relative_position, center, surface, extr
   if math.random() <= 0.7 then
     e.minable = false
   end
+  if math.random() <= 0.85 then
+    e.health = e.max_health * (0.1 + math.random()*0.3 + math.random()*0.4)
+  end
   
 
 
