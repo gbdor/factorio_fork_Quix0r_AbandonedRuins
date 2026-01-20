@@ -19,11 +19,18 @@ util.ruin_min_distance_multiplier =
 
 util.debugprint = __DebugAdapter and __DebugAdapter.print or function() end
 
+
+-----------------------
+
 ---@param chunk_position ChunkPosition
 ---@return MapPosition
 util.get_center_of_chunk = function(chunk_position)
   return {x = chunk_position.x * 32 + 16, y = chunk_position.y * 32 + 16}
 end
+
+
+-----------------------
+
 
 ---@param half_size number
 ---@param center MapPosition
@@ -31,6 +38,9 @@ end
 util.area_from_center_and_half_size = function(half_size, center)
   return {{center.x - half_size, center.y - half_size}, {center.x + half_size, center.y + half_size}}
 end
+
+
+-----------------------
 
 ---@param haystack string
 ---@param needles table<string, boolean> The boolean should always be true, it is ignored.
@@ -54,6 +64,10 @@ util.str_contains_any_from_table = function(haystack, needles)
   if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s' does not contain any needles - EXIT!", haystack)) end
   return false
 end
+
+
+-----------------------
+
 
 -- TODO Bilka: this doesn't show in intellisense
 ---@param entity LuaEntity
@@ -87,6 +101,10 @@ util.safe_insert_fluid = function(entity, fluid_dict)
   if debug_utils then log("[safe_insert_fluid]: EXIT!") end
 end
 
+
+-----------------------
+
+
 ---@param entity LuaEntity
 ---@param damage_info Damage
 ---@param amount number Amount of damage being applied to the entity
@@ -103,6 +121,10 @@ util.safe_damage = function(entity, damage_info, amount)
 
   if debug_utils then log("[safe_damage]: EXIT!") end
 end
+
+
+-----------------------
+
 
 ---@param entity LuaEntity
 ---@param chance number
@@ -192,6 +214,9 @@ util.get_enemy_force = function()
   return setup_enemy_force()
 end
 
+-----------------------
+
+
 -- "Registers" this ruin set's name to the selection box
 ---@param name string
 ---@param is_default boolean
@@ -216,6 +241,9 @@ util.register_ruin_set = function(name, is_default)
 
   if debug_utils then log("[register_ruin_set]: EXIT!") end
 end
+
+-----------------------
+
 
 -- Returns "unknown" if optional (but recommended) table key `name` isn't found or otherwise it returns that key's value
 ---@param ruin Ruin
@@ -254,6 +282,9 @@ util.output_message = function(message)
   if debug_utils then log("[output_message]: EXIT!") end
 end
 
+-----------------------
+
+
 -- Checks if given value is found in list
 ---@param list {} A list of values
 ---@param value any Any value to be found in list
@@ -273,5 +304,79 @@ util.list_contains = function (list, value)
   if debug_utils then log(string.format("[list_contains]: found=%s - EXIT!", found)) end
   return found
 end
+
+-----------------------
+
+
+-----------------------
+
+local function is_array(t)
+    local i = 0
+    for k in pairs(t) do
+        i = i + 1
+        if k ~= i then return false end
+    end
+    return true
+end
+
+local function indent(n)
+    return string.rep("  ", n)
+end
+
+-- builds a printable string summing up a ruins table content
+---@param tbl table to be printer
+---@param depth int recursive depth
+---@return string printable description
+util.dump_ruin_set = function (tbl, depth)
+    depth = depth or 0
+    local out = {}
+    local ind = indent(depth)
+
+    table.insert(out, "{")
+
+    local array = is_array(tbl)
+
+    for k, v in pairs(tbl) do
+        if k ~= "x" and k ~= "y" then
+            local line = ind .. "  "
+
+            if not array then
+                line = line .. tostring(k) .. " = "
+            end
+
+            if type(v) == "table" then
+                if k == "entities" then
+                    line = line .. "{" .. #v .. " entities}"
+                elseif k == "tiles" then
+                    line = line .. "{" .. #v .. " tiles}"    
+                elseif k == "items" then
+                    local count = 0
+                    for _ in pairs(v) do count = count + 1 end
+                    line = line .. "{" .. count .. " items}"
+                else
+                    line = line .. util.dump_ruin_set(v, depth + 1)
+                end
+            elseif type(v) == "string" then
+                line = line .. string.format("%q", v)
+            else
+                line = line .. tostring(v)
+            end
+
+            table.insert(out, line .. ",")
+        end
+    end
+
+    -- remove trailing comma
+    if #out > 1 then
+        out[#out] = out[#out]:gsub(",$", "")
+    end
+
+    table.insert(out, ind .. "}")
+    return table.concat(out, "\n")
+end
+
+
+
+
 
 return util
