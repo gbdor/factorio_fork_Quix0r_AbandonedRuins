@@ -363,62 +363,69 @@ end
 ---@return string printable description
 util.dump_ruin_set = function(tbl, depth)
     depth = depth or 0
+    local ind = string.rep("  ", depth)
     local out = {}
-    local ind = indent(depth)
 
-    local array = is_array(tbl)
-
-    -- compact single-line form: { "foo", N entities, M tiles }
-    if type(tbl) == "table" and tbl.name then
-        local parts = {}
-        table.insert(parts, string.format("%q", tbl.name))
-        if tbl.entities then
-            table.insert(parts, #tbl.entities .. " entities")
+    -- top-level comment
+    if depth == 0 then
+        local summary_parts = {}
+        for k, v in pairs(tbl) do
+            if type(v) == "table" then
+                table.insert(summary_parts, string.format("%s=%d", k, #v))
+            end
         end
-        if tbl.tiles then
-            table.insert(parts, #tbl.tiles .. " tiles")
-        end
-        if tbl.items then
-            local c = 0
-            for _ in pairs(tbl.items) do c = c + 1 end
-            table.insert(parts, c .. " items")
-        end
-
-        return "{ " .. table.concat(parts, ", ") .. " }"
+        table.insert(out, "-- #" .. table.concat(summary_parts, ", "))
     end
 
     table.insert(out, "{")
 
     for k, v in pairs(tbl) do
-        if k ~= "x" and k ~= "y" then
-            local line = ind .. "  "
-            if not array then
-                line = line .. tostring(k) .. " = "
-            end
+        if type(v) == "table" then
+            local count = #v
+            local line = ind .. "  " .. k .. "[" .. count .. "] = {"
+            table.insert(out, line)
 
-            if type(v) == "table" then
-                if k == "entities" then
-                    line = line .. "{" .. #v .. " entities}"
-                elseif k == "tiles" then
-                    line = line .. "{" .. #v .. " tiles}"
-                elseif k == "items" then
-                    local count = 0
-                    for _ in pairs(v) do count = count + 1 end
-                    line = line .. "{" .. count .. " items}"
-                else
-                    line = line .. util.dump_ruin_set(v, depth + 1)
+            for _, child in ipairs(v) do
+                local parts = {}
+                if child.name then
+                    table.insert(parts, string.format("%q", child.name))
                 end
-            elseif type(v) == "string" then
-                line = line .. string.format("%q", v)
-            else
-                line = line .. tostring(v)
+                if child.entities then
+                    table.insert(parts, #child.entities .. " entities")
+                end
+                if child.tiles then
+                    table.insert(parts, #child.tiles .. " tiles")
+                end
+                if child.items then
+                    local c = 0
+                    for _ in pairs(child.items) do c = c + 1 end
+                    table.insert(parts, c .. " items")
+                end
+
+                -- detect nested tables excluding x/y
+                local nested_lines = {}
+                for nk, nv in pairs(child) do
+                    if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
+                        table.insert(nested_lines, string.rep("  ", depth+2) .. nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2))
+                    end
+                end
+
+                local line_content = ind .. "    { " .. table.concat(parts, ", ")
+                if #nested_lines > 0 then
+                    line_content = line_content .. ",\n" .. table.concat(nested_lines, ",\n") .. "\n" .. ind .. "    }"
+                else
+                    line_content = line_content .. " }"
+                end
+
+                table.insert(out, line_content)
             end
 
-            table.insert(out, line .. ",")
+            table.insert(out, ind .. "  },")
         end
     end
 
-    if #out > 1 then
+    -- remove trailing comma
+    if #out > 2 then
         out[#out] = out[#out]:gsub(",$", "")
     end
 
