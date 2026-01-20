@@ -8,6 +8,7 @@ luac.out
 *.src.rock
 *.zip
 *.tar.gz
+*.7z
 
 # Object files
 *.o

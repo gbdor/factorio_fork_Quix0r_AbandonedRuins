@@ -4,8 +4,12 @@ local ruinsets = require("lua/ruinsets")
 local spawning = require("lua/spawning")
 local surfaces = require("lua/surfaces")
 
+local global_setsnames_already_merged = {}
+local global_ruinset_name = "All-included"
+
 ---@type boolean
-debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
+-- debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
+debug_log = true
 ---@type boolean
 debug_utils = settings.global[constants.ENABLE_DEBUG_UTILS_KEY].value
 ---@type boolean
@@ -116,6 +120,7 @@ remote.add_interface("AbandonedRuins",
   ---@param name string
   ---@param ruin_sets table<string, Ruins[]>
   add_ruin_sets = function(name, ruin_sets)
+
     if debug_log then log(string.format("[add_ruin_sets]: name[]='%s',ruin_sets[]='%s' - CALLED!", type(name), type(ruin_sets))) end
     if type(name) ~= "string" then
       error(string.format("name[]='%s' is not expected type 'string'", type(name)))
@@ -123,8 +128,63 @@ remote.add_interface("AbandonedRuins",
       error(string.format("ruin_sets[]='%s' is not expected type 'table'", type(ruin_sets)))
     end
 
-    if debug_log then log(string.format("[add_ruin_sets]: Setting name='%s' ruin sets ...", name)) end
+
+
+    if debug_log then log(string.format("[add_ruin_sets]: Registering ruinset '%s', contents = %s", name, utils.dump_ruin_set(ruin_sets))) end
     ruinsets.add(name, ruin_sets)
+
+    local function merge_into_global(name, ruin_sets)
+      if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global. Already merged=%s", name, serpent.block(global_setsnames_already_merged))) end
+
+      local global_ruinset
+      if ruinsets.isset(global_ruinset_name) then 
+        global_ruinset = ruinsets.get(global_ruinset_name)
+      else
+        if debug_log then log(string.format("[add_ruin_sets]: initializing global_ruinset")) end
+        global_ruinset = {}
+      end
+
+      if debug_log then log(string.format("[add_ruin_sets]: PREPARE Global content before")) end 
+
+      if debug_log then log(string.format("[add_ruin_sets]: Global content before=%s", 
+        utils.dump_ruin_set(global_ruinset))) end
+
+      if debug_log then log(string.format("[add_ruin_sets]: To be merged=%s", 
+        utils.dump_ruin_set(ruin_sets))) end
+
+-- does not enter loop. not ipairs...
+
+      for curRuinName, curRuin in pairs(ruin_sets) do
+          local found = false
+          if debug_log then log(string.format("[add_ruin_sets]: Processing ruin. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
+
+          for existingName, existingRuin in ipairs(global_ruinset) do
+
+              if existingName == curRuinName then
+                if debug_log then log(string.format("[add_ruin_sets]: Found existing by name. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
+                found = true
+                break
+              end
+
+              if utils.deep_equal(curRuin, existingRuin) then
+                  if debug_log then log(string.format("[add_ruin_sets]: Found existing by deep equal. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
+                  found = true
+                  break
+              end
+          end
+
+          if not found then
+              table.insert(global_ruinset, curRuin)
+          end
+      end
+
+      ruinsets.update(global_ruinset_name, global_ruinset)
+      table.insert(global_setsnames_already_merged, name)
+      if debug_log then log(string.format("[add_ruin_sets]: Merging '%s' done. Already merged=%s", name, utils.dump_ruin_set(global_setsnames_already_merged))) end
+    end
+
+    merge_into_global(name, ruin_sets)
+
 
     if debug_log then log("[add_ruin_sets]: EXIT!") end
   end,
