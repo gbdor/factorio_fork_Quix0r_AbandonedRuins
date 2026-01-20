@@ -19,11 +19,18 @@ util.ruin_min_distance_multiplier =
 
 util.debugprint = __DebugAdapter and __DebugAdapter.print or function() end
 
+
+-----------------------
+
 ---@param chunk_position ChunkPosition
 ---@return MapPosition
 util.get_center_of_chunk = function(chunk_position)
   return {x = chunk_position.x * 32 + 16, y = chunk_position.y * 32 + 16}
 end
+
+
+-----------------------
+
 
 ---@param half_size number
 ---@param center MapPosition
@@ -31,6 +38,9 @@ end
 util.area_from_center_and_half_size = function(half_size, center)
   return {{center.x - half_size, center.y - half_size}, {center.x + half_size, center.y + half_size}}
 end
+
+
+-----------------------
 
 ---@param haystack string
 ---@param needles table<string, boolean> The boolean should always be true, it is ignored.
@@ -54,6 +64,10 @@ util.str_contains_any_from_table = function(haystack, needles)
   if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s' does not contain any needles - EXIT!", haystack)) end
   return false
 end
+
+
+-----------------------
+
 
 -- TODO Bilka: this doesn't show in intellisense
 ---@param entity LuaEntity
@@ -87,6 +101,10 @@ util.safe_insert_fluid = function(entity, fluid_dict)
   if debug_utils then log("[safe_insert_fluid]: EXIT!") end
 end
 
+
+-----------------------
+
+
 ---@param entity LuaEntity
 ---@param damage_info Damage
 ---@param amount number Amount of damage being applied to the entity
@@ -103,6 +121,10 @@ util.safe_damage = function(entity, damage_info, amount)
 
   if debug_utils then log("[safe_damage]: EXIT!") end
 end
+
+
+-----------------------
+
 
 ---@param entity LuaEntity
 ---@param chance number
@@ -192,6 +214,9 @@ util.get_enemy_force = function()
   return setup_enemy_force()
 end
 
+-----------------------
+
+
 -- "Registers" this ruin set's name to the selection box
 ---@param name string
 ---@param is_default boolean
@@ -216,6 +241,9 @@ util.register_ruin_set = function(name, is_default)
 
   if debug_utils then log("[register_ruin_set]: EXIT!") end
 end
+
+-----------------------
+
 
 -- Returns "unknown" if optional (but recommended) table key `name` isn't found or otherwise it returns that key's value
 ---@param ruin Ruin
@@ -254,6 +282,9 @@ util.output_message = function(message)
   if debug_utils then log("[output_message]: EXIT!") end
 end
 
+-----------------------
+
+
 -- Checks if given value is found in list
 ---@param list {} A list of values
 ---@param value any Any value to be found in list
@@ -273,5 +304,135 @@ util.list_contains = function (list, value)
   if debug_utils then log(string.format("[list_contains]: found=%s - EXIT!", found)) end
   return found
 end
+
+-----------------------
+
+-- Compares tables (recursive)
+---@param a table a
+---@param b table b
+---@param visited table of already visited elements by caller
+---@return equal bool
+util.deep_equal = function (a, b, visited)
+    if a == b then return true end
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+
+    visited = visited or {}
+
+    -- cycle handling
+    if visited[a] and visited[a] == b then
+        return true
+    end
+    visited[a] = b
+
+    -- compare keys in a
+    for k, v in pairs(a) do
+        if not util.deep_equal(v, b[k], visited) then
+            return false
+        end
+    end
+
+    -- ensure b has no extra keys
+    for k in pairs(b) do
+        if a[k] == nil then
+            return false
+        end
+    end
+
+    return true
+end
+
+-----------------------
+
+local function is_array(t)
+    local i = 0
+    for k in pairs(t) do
+        i = i + 1
+        if k ~= i then return false end
+    end
+    return true
+end
+
+local function indent(n)
+    return string.rep("  ", n)
+end
+
+-- builds a printable string summing up a ruins table content
+---@param tbl table to be printer
+---@param depth int recursive depth
+---@return string printable description
+util.dump_ruin_set = function(tbl, depth)
+    depth = depth or 0
+    local ind = string.rep("  ", depth)
+    local out = {}
+
+    -- top-level comment
+    if depth == 0 then
+        local summary_parts = {}
+        for k, v in pairs(tbl) do
+            if type(v) == "table" then
+                table.insert(summary_parts, string.format("%s=%d", k, #v))
+            end
+        end
+        table.insert(out, "-- #" .. table.concat(summary_parts, ", "))
+    end
+
+    table.insert(out, "{")
+
+    for k, v in pairs(tbl) do
+        if type(v) == "table" then
+            local count = #v
+            table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
+
+            for _, child in ipairs(v) do
+                local parts = {}
+                if child.name then
+                    table.insert(parts, string.format("%q", child.name))
+                end
+                if child.entities then
+                    table.insert(parts, #child.entities .. " entities")
+                end
+                if child.tiles then
+                    table.insert(parts, #child.tiles .. " tiles")
+                end
+                if child.items then
+                    local c = 0
+                    for _ in pairs(child.items) do c = c + 1 end
+                    table.insert(parts, c .. " items")
+                end
+
+                -- handle nested tables compactly
+                local nested_lines = {}
+                for nk, nv in pairs(child) do
+                    if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
+                        table.insert(nested_lines, nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2))
+                    end
+                end
+
+                local line_content = ind .. "    { " .. table.concat(parts, ", ")
+                if #nested_lines > 0 then
+                    line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
+                else
+                    line_content = line_content .. " }"
+                end
+
+                table.insert(out, line_content)
+            end
+
+            table.insert(out, ind .. "  },")
+        end
+    end
+
+    -- remove trailing comma
+    if #out > 2 then
+        out[#out] = out[#out]:gsub(",$", "")
+    end
+
+    table.insert(out, ind .. "}")
+    return table.concat(out, "\n")
+end
+
+
+
 
 return util
