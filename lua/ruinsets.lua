@@ -12,6 +12,37 @@ function ruinsets.all()
   return _ruin_sets
 end
 
+
+function ruinsets.getrandom()
+  local count = 0
+
+  -- get collection size
+  for _ in pairs(_ruin_sets) do count = count + 1   end
+
+  if count == 0 then
+    if debug_log then log(string.format("[ruinsets.getrandom()]: Empty collection, returning {} - EXIT!")) end
+    return {}
+  end
+
+  local target = math.random(count)
+  local i = 0
+
+  for _, rset in pairs(_ruin_sets) do
+    i = i + 1
+    if i == target then
+      if debug_log then log(string.format("[ruinsets.getrandom()]: Selecting index %i - EXIT!", i)) end
+      game.print(string.format("RUINSET: Selecting index %i - EXIT!", i))
+      return rset
+    end
+  end
+
+  if debug_log then log(string.format("[ruinsets.getrandom()]: Index error, returning {} - EXIT!")) end
+  return {}
+
+end
+
+
+
 -- Checks wether given ruinset name is found
 function ruinsets.isset(name)
   if debug_log then log(string.format("[isset]: name[]='%s' - CALLED!", type(name))) end

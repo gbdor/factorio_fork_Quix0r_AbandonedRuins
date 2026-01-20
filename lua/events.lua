@@ -69,7 +69,10 @@ script.on_nth_tick(spawn_tick, function(event)
     return
   end
 
-  local _ruinsets = ruinsets.get(ruinset_name)
+  -- use random ruinset instead of selected one
+  --local _ruinsets = ruinsets.get(ruinset_name)
+  local _ruinsets = ruinsets.getrandom()
+
   if debug_on_tick then log(string.format("[on_tick]: runinset_name='%s' has %d ruin(s) registered.", ruinset_name, table_size(_ruinsets))) end
   if table_size(_ruinsets) == 0 then
     log(string.format("[on_tick]: ruinset_name='%s' has no ruins registed but is configured as ruin-set. - EXIT!", ruinset_name))
