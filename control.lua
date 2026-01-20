@@ -121,73 +121,124 @@ remote.add_interface("AbandonedRuins",
   ---@param ruin_sets table<string, Ruins[]>
   add_ruin_sets = function(name, ruin_sets)
 
-    if debug_log then log(string.format("[add_ruin_sets]: name[]='%s',ruin_sets[]='%s' - CALLED!", type(name), type(ruin_sets))) end
-    if type(name) ~= "string" then
-      error(string.format("name[]='%s' is not expected type 'string'", type(name)))
-    elseif type(ruin_sets) ~= "table" then
-      error(string.format("ruin_sets[]='%s' is not expected type 'table'", type(ruin_sets)))
+    -- Basic type checks
+    assert(type(name) == "string", "name must be string")
+    assert(type(ruin_sets) == "table", "ruin_sets must be table")
+
+    -- Structure validation helpers
+    local function is_valid_ruin(ruin)
+      if type(ruin) ~= "table" then
+        return false
+      end
+
+      local has_entities = (type(ruin.entities) == "table" and #ruin.entities > 0)
+      local has_tiles    = (type(ruin.tiles)    == "table" and #ruin.tiles    > 0)
+
+      if not has_entities and not has_tiles then
+        return false
+      end
+
+      if debug_log then log(string.format("[is_valid_ruin]: Ruin with contents = %s", utils.dump_ruin_set(ruin))) end
+      return true
     end
 
+    local function validate_ruinset(rs)
+      if type(rs) ~= "table" then return false end
 
+      local has_any = false
+      for size, list in pairs(rs) do
+        if size == "small" or size == "medium" or size == "large" then
+          assert(type(list) == "table", "ruinset size '" .. size .. "' must be a table")
+          assert(#list > 0, "ruinset size '" .. size .. "' must not be empty")
+
+          for i, ruin in ipairs(list) do
+            assert(is_valid_ruin(ruin),
+              "invalid ruin structure at size '" .. size .. "' index " .. i)
+          end
+
+          has_any = true
+        end
+      end
+
+      assert(has_any, "ruinset must contain at least one of small/medium/large")
+
+      if debug_log then log(string.format("[validate_ruinset]: Ruinset with contents = %s is found valid", utils.dump_ruin_set(ruin_sets))) end
+      return true
+    end
+
+    -- Validate input structure
+    validate_ruinset(ruin_sets)
 
     if debug_log then log(string.format("[add_ruin_sets]: Registering ruinset '%s', contents = %s", name, utils.dump_ruin_set(ruin_sets))) end
     ruinsets.add(name, ruin_sets)
 
+    -- Merge into global
     local function merge_into_global(name, ruin_sets)
-      if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global. Already merged=%s", name, serpent.block(global_setsnames_already_merged))) end
+
+      if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global", name)) end
 
       local global_ruinset
-      if ruinsets.isset(global_ruinset_name) then 
+      if ruinsets.isset(global_ruinset_name) then
         global_ruinset = ruinsets.get(global_ruinset_name)
       else
-        if debug_log then log(string.format("[add_ruin_sets]: initializing global_ruinset")) end
         global_ruinset = {}
       end
 
-      if debug_log then log(string.format("[add_ruin_sets]: PREPARE Global content before")) end 
+      -- Validate existing global structure if already present
+      if next(global_ruinset) ~= nil then
+        validate_ruinset(global_ruinset)
+      end
 
-      if debug_log then log(string.format("[add_ruin_sets]: Global content before=%s", 
-        utils.dump_ruin_set(global_ruinset))) end
+      -- Merge logic
+      for size, list in pairs(ruin_sets) do
+        if size == "small" or size == "medium" or size == "large" then
 
-      if debug_log then log(string.format("[add_ruin_sets]: To be merged=%s", 
-        utils.dump_ruin_set(ruin_sets))) end
+          global_ruinset[size] = global_ruinset[size] or {}
 
--- does not enter loop. not ipairs...
+          for _, curRuin in ipairs(list) do
 
-      for curRuinName, curRuin in pairs(ruin_sets) do
-          local found = false
-          if debug_log then log(string.format("[add_ruin_sets]: Processing ruin. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
+            local found = false
 
-          for existingName, existingRuin in ipairs(global_ruinset) do
+            for _, existingRuin in ipairs(global_ruinset[size]) do
 
-              if existingName == curRuinName then
-                if debug_log then log(string.format("[add_ruin_sets]: Found existing by name. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
+              -- name match (only if both exist)
+              if curRuin.name ~= nil and existingRuin.name ~= nil then
+                if curRuin.name == existingRuin.name then
+                  if debug_log then log(string.format("[add_ruin_sets]: Ruin duplicate by name '%s'. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
+                  found = true
+                  break
+                end
+              end
+
+              -- deep content match
+              if utils.deep_equal(curRuin, existingRuin) then
+                if debug_log then log(string.format("[add_ruin_sets]: Ruin duplicate (name='%s') by content. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
                 found = true
                 break
               end
+            end
 
-              if utils.deep_equal(curRuin, existingRuin) then
-                  if debug_log then log(string.format("[add_ruin_sets]: Found existing by deep equal. Package='%s', Name='%s', Data=\n%s",name, curRuinName, utils.dump_ruin_set(curRuin))) end
-                  found = true
-                  break
-              end
-          end
+            if not found then
+              table.insert(global_ruinset[size], curRuin)
+              if debug_log then log(string.format("[add_ruin_sets]: Added new ruin '%s' to global. Global ruinset = %s", curRuin.name, utils.dump_ruin_set(global_ruinset))) end
+            end
 
-          if not found then
-              table.insert(global_ruinset, curRuin)
           end
+        end
       end
 
-      ruinsets.update(global_ruinset_name, global_ruinset)
-      table.insert(global_setsnames_already_merged, name)
-      if debug_log then log(string.format("[add_ruin_sets]: Merging '%s' done. Already merged=%s", name, utils.dump_ruin_set(global_setsnames_already_merged))) end
+      validate_ruinset(global_ruinset)
+      ruinsets[global_ruinset_name] = global_ruinset
+      global_setsnames_already_merged[name] = true
+
+      if debug_log then log(string.format("[add_ruin_sets]: Merging '%s' done", name)) end
     end
 
     merge_into_global(name, ruin_sets)
 
-
     if debug_log then log("[add_ruin_sets]: EXIT!") end
   end,
+
 
   -- !! The ruins sets are not saved or loaded. !!
   -- returns {small = {<array of ruins>}, medium = {<array of ruins>}, large = {<array of ruins>}}

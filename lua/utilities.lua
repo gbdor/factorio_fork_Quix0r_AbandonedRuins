@@ -362,6 +362,12 @@ end
 ---@param depth int recursive depth
 ---@return string printable description
 util.dump_ruin_set = function(tbl, depth)
+
+    if type(tbl) ~= "table" then
+      log(string.format("[util.dump_ruin_set]: WARN: called with a non-table %s", tostring(tbl)))
+      return tostring(tbl)
+    end
+
     depth = depth or 0
     local ind = string.rep("  ", depth)
     local out = {}
@@ -386,6 +392,13 @@ util.dump_ruin_set = function(tbl, depth)
 
             for _, child in ipairs(v) do
                 local parts = {}
+                
+                if type(child) ~= "table" then 
+                  table.insert(parts, string.format("%q", tostring(child)))
+                  break
+                end
+
+
                 if child.name then
                     table.insert(parts, string.format("%q", child.name))
                 end
