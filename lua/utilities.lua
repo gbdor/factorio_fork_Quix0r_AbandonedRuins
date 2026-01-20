@@ -382,8 +382,7 @@ util.dump_ruin_set = function(tbl, depth)
     for k, v in pairs(tbl) do
         if type(v) == "table" then
             local count = #v
-            local line = ind .. "  " .. k .. "[" .. count .. "] = {"
-            table.insert(out, line)
+            table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
 
             for _, child in ipairs(v) do
                 local parts = {}
@@ -402,17 +401,17 @@ util.dump_ruin_set = function(tbl, depth)
                     table.insert(parts, c .. " items")
                 end
 
-                -- detect nested tables excluding x/y
+                -- handle nested tables compactly
                 local nested_lines = {}
                 for nk, nv in pairs(child) do
                     if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
-                        table.insert(nested_lines, string.rep("  ", depth+2) .. nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2))
+                        table.insert(nested_lines, nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2))
                     end
                 end
 
                 local line_content = ind .. "    { " .. table.concat(parts, ", ")
                 if #nested_lines > 0 then
-                    line_content = line_content .. ",\n" .. table.concat(nested_lines, ",\n") .. "\n" .. ind .. "    }"
+                    line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
                 else
                     line_content = line_content .. " }"
                 end
