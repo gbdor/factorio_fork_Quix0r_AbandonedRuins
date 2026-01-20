@@ -361,54 +361,101 @@ end
 ---@param tbl table to be printer
 ---@param depth int recursive depth
 ---@return string printable description
-util.dump_ruin_set = function (tbl, depth)
-    depth = depth or 0
-    local out = {}
-    local ind = indent(depth)
+util.dump_ruin_set = (function()
+    local call_depth = 0
 
-    table.insert(out, "{")
-
-    local array = is_array(tbl)
-
-    for k, v in pairs(tbl) do
-        if k ~= "x" and k ~= "y" then
-            local line = ind .. "  "
-
-            if not array then
-                line = line .. tostring(k) .. " = "
-            end
-
-            if type(v) == "table" then
-                if k == "entities" then
-                    line = line .. "{" .. #v .. " entities}"
-                elseif k == "tiles" then
-                    line = line .. "{" .. #v .. " tiles}"    
-                elseif k == "items" then
-                    local count = 0
-                    for _ in pairs(v) do count = count + 1 end
-                    line = line .. "{" .. count .. " items}"
-                else
-                    line = line .. util.dump_ruin_set(v, depth + 1)
-                end
-            elseif type(v) == "string" then
-                line = line .. string.format("%q", v)
-            else
-                line = line .. tostring(v)
-            end
-
-            table.insert(out, line .. ",")
+    return function(tbl, depth)
+        call_depth = call_depth + 1
+        local is_root = call_depth == 1
+        local start_tick
+        if is_root then
+            start_tick = game.tick
         end
+
+        depth = depth or 0
+        local out = {}
+        local ind = indent(depth)
+
+        local array = is_array(tbl)
+
+        -- compact single-line form: { "foo", N entities, M tiles }
+        if type(tbl) == "table" and tbl.name then
+            local parts = {}
+            table.insert(parts, string.format("%q", tbl.name))
+            if tbl.entities then
+                table.insert(parts, #tbl.entities .. " entities")
+            end
+            if tbl.tiles then
+                table.insert(parts, #tbl.tiles .. " tiles")
+            end
+            if tbl.items then
+                local c = 0
+                for _ in pairs(tbl.items) do c = c + 1 end
+                table.insert(parts, c .. " items")
+            end
+
+            local result = "{ " .. table.concat(parts, ", ") .. " }"
+
+            if is_root then
+                log(string.format(
+                    "dump_ruin_set: %.6fs",
+                    (game.tick - start_tick) / 60
+                ))
+            end
+
+            call_depth = call_depth - 1
+            return result
+        end
+
+        table.insert(out, "{")
+
+        for k, v in pairs(tbl) do
+            if k ~= "x" and k ~= "y" then
+                local line = ind .. "  "
+                if not array then
+                    line = line .. tostring(k) .. " = "
+                end
+
+                if type(v) == "table" then
+                    if k == "entities" then
+                        line = line .. "{" .. #v .. " entities}"
+                    elseif k == "tiles" then
+                        line = line .. "{" .. #v .. " tiles}"
+                    elseif k == "items" then
+                        local count = 0
+                        for _ in pairs(v) do count = count + 1 end
+                        line = line .. "{" .. count .. " items}"
+                    else
+                        line = line .. util.dump_ruin_set(v, depth + 1)
+                    end
+                elseif type(v) == "string" then
+                    line = line .. string.format("%q", v)
+                else
+                    line = line .. tostring(v)
+                end
+
+                table.insert(out, line .. ",")
+            end
+        end
+
+        if #out > 1 then
+            out[#out] = out[#out]:gsub(",$", "")
+        end
+
+        table.insert(out, ind .. "}")
+        local result = table.concat(out, "\n")
+
+        if is_root then
+            log(string.format(
+                "dump_ruin_set: %.6fs",
+                (game.tick - start_tick) / 60
+            ))
+        end
+
+        call_depth = call_depth - 1
+        return result
     end
-
-    -- remove trailing comma
-    if #out > 1 then
-        out[#out] = out[#out]:gsub(",$", "")
-    end
-
-    table.insert(out, ind .. "}")
-    return table.concat(out, "\n")
-end
-
+end)()
 
 
 
