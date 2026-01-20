@@ -307,6 +307,40 @@ end
 
 -----------------------
 
+-- Compares tables (recursive)
+---@param a table a
+---@param b table b
+---@param visited table of already visited elements by caller
+---@return equal bool
+util.deep_equal = function (a, b, visited)
+    if a == b then return true end
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+
+    visited = visited or {}
+
+    -- cycle handling
+    if visited[a] and visited[a] == b then
+        return true
+    end
+    visited[a] = b
+
+    -- compare keys in a
+    for k, v in pairs(a) do
+        if not util.deep_equal(v, b[k], visited) then
+            return false
+        end
+    end
+
+    -- ensure b has no extra keys
+    for k in pairs(b) do
+        if a[k] == nil then
+            return false
+        end
+    end
+
+    return true
+end
 
 -----------------------
 
