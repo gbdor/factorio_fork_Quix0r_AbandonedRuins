@@ -23,7 +23,6 @@ end
 
 local function welcomeprint()
 
-  debug_log = true
   current_ruinset_name =     settings.global[constants.CURRENT_RUIN_SET_KEY].value
 
   if debug_log then 
