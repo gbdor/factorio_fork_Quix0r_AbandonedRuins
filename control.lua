@@ -182,8 +182,8 @@ remote.add_interface("AbandonedRuins",
       if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global: CALLED!", name)) end
 
       local global_ruinset
-      if ruinsets.isset(GLOBAL_RUINSET_NAME) then
-        global_ruinset = ruinsets.get(GLOBAL_RUINSET_NAME)
+      if ruinsets.isset(constants.GLOBAL_RUINSET_NAME) then
+        global_ruinset = ruinsets.get(constants.GLOBAL_RUINSET_NAME)
       else
         global_ruinset = {}
       end
@@ -234,12 +234,12 @@ remote.add_interface("AbandonedRuins",
         end
       end
 
-      validate_ruinset(global_ruinset, GLOBAL_RUINSET_NAME)
-      -- ruinsets[GLOBAL_RUINSET_NAME] = global_ruinset
-      ruinsets.update(GLOBAL_RUINSET_NAME, global_ruinset)
+      validate_ruinset(global_ruinset, constants.GLOBAL_RUINSET_NAME)
+      -- ruinsets[constants.GLOBAL_RUINSET_NAME] = global_ruinset
+      ruinsets.update(constants.GLOBAL_RUINSET_NAME, global_ruinset)
       global_setsnames_already_merged[name] = true
       if debug_log then log(string.format("[merge_into_global]: Merging '%s' done. Known ruin sets = %s", name, serpent.block(global_setsnames_already_merged))) end
-      if debug_log then log(string.format("[merge_into_global]: Global ruinset with '%s' is now %s", name, utils.dump_ruin_set(ruinsets.get(GLOBAL_RUINSET_NAME), 0, true))) end
+      if debug_log then log(string.format("[merge_into_global]: Global ruinset with '%s' is now %s", name, utils.dump_ruin_set(ruinsets.get(constants.GLOBAL_RUINSET_NAME), 0, true))) end
     end
 
     merge_into_global(name, ruin_sets)
