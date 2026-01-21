@@ -120,13 +120,15 @@ remote.add_interface("AbandonedRuins",
   ---@param name string
   ---@param ruin_sets table<string, Ruins[]>
   add_ruin_sets = function(name, ruin_sets)
+    if debug_log then log(string.format("[add_ruin_sets]: name='%s' - CALLED!", name or 'nil')) end
+    if debug_log then log(string.format("[add_ruin_sets]: ruinset=%s", utils.dump_ruin_set(ruin_sets))) end
 
     -- Basic type checks
     assert(type(name) == "string", "name must be string")
     assert(type(ruin_sets) == "table", "ruin_sets must be table")
 
     -- Structure validation helpers
-    local function is_valid_ruin(ruin)
+    local function is_valid_ruin(ruin, name)
       if type(ruin) ~= "table" then
         return false
       end
@@ -138,11 +140,14 @@ remote.add_interface("AbandonedRuins",
         return false
       end
 
-      if debug_log then log(string.format("[is_valid_ruin]: Ruin with contents = %s", utils.dump_ruin_set(ruin))) end
+      -- if debug_log then log(string.format("[is_valid_ruin]: Ruin with contents = %s", utils.dump_ruin_set(ruin))) end
+      -- if debug_log then log(string.format("[is_valid_ruin]: EXTRA SERPENT = %s", serpent.block(ruin))) end
+      
+      -- if debug_log then log(string.format("[is_valid_ruin]: ruin '%s' is valid", ruin.name or 'nil')) end
       return true
     end
 
-    local function validate_ruinset(rs)
+    local function validate_ruinset(rs, name)
       if type(rs) ~= "table" then return false end
 
       local has_any = false
@@ -152,7 +157,7 @@ remote.add_interface("AbandonedRuins",
           assert(#list > 0, "ruinset size '" .. size .. "' must not be empty")
 
           for i, ruin in ipairs(list) do
-            assert(is_valid_ruin(ruin),
+            assert(is_valid_ruin(ruin, name),
               "invalid ruin structure at size '" .. size .. "' index " .. i)
           end
 
@@ -162,20 +167,19 @@ remote.add_interface("AbandonedRuins",
 
       assert(has_any, "ruinset must contain at least one of small/medium/large")
 
-      if debug_log then log(string.format("[validate_ruinset]: Ruinset with contents = %s is found valid", utils.dump_ruin_set(ruin_sets))) end
+      if debug_log then log(string.format("[validate_ruinset]: Ruinset '%s' is found valid. Contents = %s", name, utils.dump_ruin_set(ruin_sets))) end
       return true
     end
 
     -- Validate input structure
-    validate_ruinset(ruin_sets)
+    validate_ruinset(ruin_sets, name)
 
     if debug_log then log(string.format("[add_ruin_sets]: Registering ruinset '%s', contents = %s", name, utils.dump_ruin_set(ruin_sets))) end
     ruinsets.add(name, ruin_sets)
 
     -- Merge into global
     local function merge_into_global(name, ruin_sets)
-
-      if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global", name)) end
+      if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global: CALLED!", name)) end
 
       local global_ruinset
       if ruinsets.isset(global_ruinset_name) then
@@ -186,10 +190,12 @@ remote.add_interface("AbandonedRuins",
 
       -- Validate existing global structure if already present
       if next(global_ruinset) ~= nil then
-        validate_ruinset(global_ruinset)
+        validate_ruinset(global_ruinset, name)
       end
 
       -- Merge logic
+      if debug_log then log(string.format("[merge_into_global]: Start merging ruinset '%s'", name)) end
+
       for size, list in pairs(ruin_sets) do
         if size == "small" or size == "medium" or size == "large" then
 
@@ -204,7 +210,7 @@ remote.add_interface("AbandonedRuins",
               -- name match (only if both exist)
               if curRuin.name ~= nil and existingRuin.name ~= nil then
                 if curRuin.name == existingRuin.name then
-                  if debug_log then log(string.format("[add_ruin_sets]: Ruin duplicate by name '%s'. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
+                  -- if debug_log then log(string.format("[merge_into_global]: Ruin duplicate by name '%s'. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
                   found = true
                   break
                 end
@@ -212,7 +218,7 @@ remote.add_interface("AbandonedRuins",
 
               -- deep content match
               if utils.deep_equal(curRuin, existingRuin) then
-                if debug_log then log(string.format("[add_ruin_sets]: Ruin duplicate (name='%s') by content. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
+                -- if debug_log then log(string.format("[merge_into_global]: Ruin duplicate (name='%s') by content. Content = %s", curRuin.name, utils.dump_ruin_set(curRuin))) end
                 found = true
                 break
               end
@@ -220,7 +226,8 @@ remote.add_interface("AbandonedRuins",
 
             if not found then
               table.insert(global_ruinset[size], curRuin)
-              if debug_log then log(string.format("[add_ruin_sets]: Added new ruin '%s' to global. Global ruinset = %s", curRuin.name, utils.dump_ruin_set(global_ruinset))) end
+              if debug_log then log(string.format("[merge_into_global]: Added new ruin '%s' to global. Global ruinset = %s", curRuin.name, utils.dump_ruin_set(global_ruinset))) end
+              -- if debug_log then log(string.format("[merge_into_global]: EXTRA SERPENT = %s", serpent.block(global_ruinset))) end
             end
 
           end
@@ -228,10 +235,10 @@ remote.add_interface("AbandonedRuins",
       end
 
       validate_ruinset(global_ruinset)
-      ruinsets[global_ruinset_name] = global_ruinset
+      -- ruinsets[global_ruinset_name] = global_ruinset
+      ruinsets.update(global_ruinset_name, global_ruinset)
       global_setsnames_already_merged[name] = true
-
-      if debug_log then log(string.format("[add_ruin_sets]: Merging '%s' done", name)) end
+      if debug_log then log(string.format("[merge_into_global]: Merging '%s' done. Known ruin sets = %s", name, serpent.block(global_setsnames_already_merged))) end
     end
 
     merge_into_global(name, ruin_sets)

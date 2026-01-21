@@ -361,7 +361,7 @@ end
 ---@param tbl table to be printed
 ---@param depth int recursive depth
 ---@return string printable description
-util.dump_ruin_set = function(tbl, depth)
+util.dump_ruin_set = function(tbl, depth, detailed_print)
 
     if type(tbl) ~= "table" then
         log(string.format("[util.dump_ruin_set]: WARN: called with a non-table %s", tostring(tbl)))
@@ -383,76 +383,79 @@ util.dump_ruin_set = function(tbl, depth)
         table.insert(out, "-- #" .. table.concat(summary_parts, ", "))
     end
 
-    table.insert(out, "{")
+    if detailed_print then
+      table.insert(out, "{")
 
-    for k, v in pairs(tbl) do
-        if type(v) == "table" then
-            -- COLLAPSE ROOT ENTITIES, TILES, OR ITEMS TABLE: only print count
-            if (k == "entities" or k == "tiles" or k == "items") and is_array(v) then
-                table.insert(out, ind .. "  { " .. #v .. " " .. k .. " }")
-            else
-                local count = #v
-                table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
+      for k, v in pairs(tbl) do
+          if type(v) == "table" then
+              -- COLLAPSE ROOT ENTITIES, TILES, OR ITEMS TABLE: only print count
+              if (k == "entities" or k == "tiles" or k == "items") and is_array(v) then
+                  table.insert(out, ind .. "  { " .. #v .. " " .. k .. " }")
+              else
+                  local count = #v
+                  table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
 
-                for _, child in ipairs(v) do
-                    local parts = {}
+                  for _, child in ipairs(v) do
+                      local parts = {}
 
-                    if type(child) ~= "table" then 
-                        table.insert(parts, string.format("%q", tostring(child)))
-                    else
-                        -- only summarize children with name + entities/tiles/items
-                        if child.name and child.entities and is_array(child.entities) then
-                            table.insert(out, ind .. "    { " .. string.format("%q, %d entities", child.name, #child.entities) .. " }")
-                        elseif child.name and child.tiles and is_array(child.tiles) then
-                            table.insert(out, ind .. "    { " .. string.format("%q, %d tiles", child.name, #child.tiles) .. " }")
-                        elseif child.name and child.items and is_array(child.items) then
-                            table.insert(out, ind .. "    { " .. string.format("%q, %d items", child.name, #child.items) .. " }")
-                        else
-                            -- handle other nested tables compactly
-                            if child.name then
-                                table.insert(parts, string.format("%q", child.name))
-                            end
-                            if child.entities then
-                                table.insert(parts, #child.entities .. " entities")
-                            end
-                            if child.tiles then
-                                table.insert(parts, #child.tiles .. " tiles")
-                            end
-                            if child.items then
-                                local c = 0
-                                for _ in pairs(child.items) do c = c + 1 end
-                                table.insert(parts, c .. " items")
-                            end
+                      if type(child) ~= "table" then 
+                          table.insert(parts, string.format("%q", tostring(child)))
+                      else
+                          -- only summarize children with name + entities/tiles/items
+                          if child.name and child.entities and is_array(child.entities) then
+                              table.insert(out, ind .. "    { " .. string.format("%q, %d entities", child.name, #child.entities) .. " }")
+                          elseif child.name and child.tiles and is_array(child.tiles) then
+                              table.insert(out, ind .. "    { " .. string.format("%q, %d tiles", child.name, #child.tiles) .. " }")
+                          elseif child.name and child.items and is_array(child.items) then
+                              table.insert(out, ind .. "    { " .. string.format("%q, %d items", child.name, #child.items) .. " }")
+                          else
+                              -- handle other nested tables compactly
+                              if child.name then
+                                  table.insert(parts, string.format("%q", child.name))
+                              end
+                              if child.entities then
+                                  table.insert(parts, #child.entities .. " entities")
+                              end
+                              if child.tiles then
+                                  table.insert(parts, #child.tiles .. " tiles")
+                              end
+                              if child.items then
+                                  local c = 0
+                                  for _ in pairs(child.items) do c = c + 1 end
+                                  table.insert(parts, c .. " items")
+                              end
 
-                            local nested_lines = {}
-                            for nk, nv in pairs(child) do
-                                if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
-                                    table.insert(nested_lines, nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2))
-                                end
-                            end
+                              local nested_lines = {}
+                              for nk, nv in pairs(child) do
+                                  if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
+                                      table.insert(nested_lines, nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2, detailed_print))
+                                  end
+                              end
 
-                            local line_content = ind .. "    { " .. table.concat(parts, ", ")
-                            if #nested_lines > 0 then
-                                line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
-                            else
-                                line_content = line_content .. " }"
-                            end
-                            table.insert(out, line_content)
-                        end
-                    end
-                end
+                              local line_content = ind .. "    { " .. table.concat(parts, ", ")
+                              if #nested_lines > 0 then
+                                  line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
+                              else
+                                  line_content = line_content .. " }"
+                              end
+                              table.insert(out, line_content)
+                          end
+                      end
+                  end
 
-                table.insert(out, ind .. "  },")
-            end
-        end
+                  table.insert(out, ind .. "  },")
+              end
+          end
+      end
+
+      -- remove trailing comma
+      if #out > 2 then
+          out[#out] = out[#out]:gsub(",$", "")
+      end
+
+      table.insert(out, ind .. "}")
     end
 
-    -- remove trailing comma
-    if #out > 2 then
-        out[#out] = out[#out]:gsub(",$", "")
-    end
-
-    table.insert(out, ind .. "}")
     return table.concat(out, "\n")
 end
 
