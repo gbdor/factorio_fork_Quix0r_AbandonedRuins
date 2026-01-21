@@ -5,7 +5,7 @@ local spawning = require("lua/spawning")
 local surfaces = require("lua/surfaces")
 
 local global_setsnames_already_merged = {}
-local global_ruinset_name = "All-included"
+
 
 ---@type boolean
 -- debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
@@ -182,8 +182,8 @@ remote.add_interface("AbandonedRuins",
       if debug_log then log(string.format("[add_ruin_sets]: Merging ruinset '%s' into global: CALLED!", name)) end
 
       local global_ruinset
-      if ruinsets.isset(global_ruinset_name) then
-        global_ruinset = ruinsets.get(global_ruinset_name)
+      if ruinsets.isset(GLOBAL_RUINSET_NAME) then
+        global_ruinset = ruinsets.get(GLOBAL_RUINSET_NAME)
       else
         global_ruinset = {}
       end
@@ -234,11 +234,12 @@ remote.add_interface("AbandonedRuins",
         end
       end
 
-      validate_ruinset(global_ruinset)
-      -- ruinsets[global_ruinset_name] = global_ruinset
-      ruinsets.update(global_ruinset_name, global_ruinset)
+      validate_ruinset(global_ruinset, GLOBAL_RUINSET_NAME)
+      -- ruinsets[GLOBAL_RUINSET_NAME] = global_ruinset
+      ruinsets.update(GLOBAL_RUINSET_NAME, global_ruinset)
       global_setsnames_already_merged[name] = true
       if debug_log then log(string.format("[merge_into_global]: Merging '%s' done. Known ruin sets = %s", name, serpent.block(global_setsnames_already_merged))) end
+      if debug_log then log(string.format("[merge_into_global]: Global ruinset with '%s' is now %s", name, utils.dump_ruin_set(ruinsets.get(GLOBAL_RUINSET_NAME), 0, true))) end
     end
 
     merge_into_global(name, ruin_sets)
