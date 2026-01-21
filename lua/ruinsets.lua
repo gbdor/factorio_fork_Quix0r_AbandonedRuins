@@ -63,4 +63,13 @@ function ruinsets.get(name)
   return _ruin_sets[name]
 end
 
+
+-- Update a ruinset, overwriting the existing set with the same name
+---@param name string
+---@param ruin_sets table<string, Ruins[]>
+function ruinsets.update(name, ruin_sets)
+  if debug_log then log(string.format("[update]: name[]='%s',ruin_sets[]='%s' - CALLING add()", type(name), type(ruin_sets))) end
+  ruinsets.add(name, ruin_sets)
+end
+
 return ruinsets

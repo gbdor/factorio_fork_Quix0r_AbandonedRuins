@@ -29,7 +29,7 @@ data:extend({
     type = "string-setting",
     name = constants.CURRENT_RUIN_SET_KEY,
     setting_type = "runtime-global",
-    allowed_values = {constants.NONE},
+    allowed_values = {constants.NONE, constants.GLOBAL_RUINSET_NAME},
     default_value = constants.NONE,
     order = "b",
   },{
