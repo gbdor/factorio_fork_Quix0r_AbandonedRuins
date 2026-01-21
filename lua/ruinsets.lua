@@ -1,3 +1,6 @@
+local constants = require("lua/constants")
+
+
 -- Init ruin sets (empty for now)
 ---@type table<string, RuinSet>
 local _ruin_sets = {}
@@ -51,8 +54,11 @@ end
 ---@return RuinSet
 function ruinsets.get(name)
   if debug_log then log(string.format("[get]: name[]='%s' - CALLED!", type(name))) end
+
   if type(name) ~= "string" then
     error(string.format("name[]='%s' is not expected type 'string'", type(name)))
+  elseif name == constants.NONE then
+    return {}
   elseif _ruin_sets[name] == nil then
     error(string.format("ruin-set with name='%s' not found", name))
   elseif table_size(_ruin_sets[name]) == 0 then
