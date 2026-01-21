@@ -148,6 +148,19 @@ local function spawn_entity(expression, relative_position, center, surface, extr
     recipe      = recipe_name
   }
 
+  -- -- TODO: improve this with an extra option or some clever way
+  -- if extra_options.dmg then
+  --   utils.safe_damage(e, extra_options.dmg, expressions.number(extra_options.dmg.dmg, vars))
+  -- end
+  if math.random() <= 0.7 then
+    e.minable = false
+  end
+  if math.random() <= 0.85 then
+    e.health = e.max_health * (0.1 + math.random()*0.3 + math.random()*0.4)
+  end
+  
+
+
   if debug_log then log(string.format("[spawn_entity]: e[]='%s',extra_options.dmg[]='%s'", type(e), type(extra_options.dmg))) end
   if extra_options.dmg then
     utils.safe_damage(e, extra_options.dmg, expressions.number(extra_options.dmg.dmg, vars))
