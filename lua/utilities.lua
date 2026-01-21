@@ -388,20 +388,36 @@ util.dump_ruin_set = function(tbl, depth)
     for k, v in pairs(tbl) do
         if type(v) == "table" then
             local count = #v
+            -- compact summary for collections of entities
+            local all_have_name_and_entities = true
+            for _, child in ipairs(v) do
+                if type(child) ~= "table" or not child.name or not child.entities then
+                    all_have_name_and_entities = false
+                    break
+                end
+            end
+            if all_have_name_and_entities then
+                for _, child in ipairs(v) do
+                    table.insert(out, ind .. "  { \"" .. child.name .. "\", " .. #child.entities .. " entities }")
+                end
+                goto continue_outer
+            end
+
             table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
 
-            for _, child in ipairs(v) do
-                local parts = {}
-                
-                if type(child) ~= "table" then 
-                  table.insert(parts, string.format("%q", tostring(child)))
-                  break
-                end
+      for _, child in ipairs(v) do
+        local skip_child = false
+        local parts = {}
 
+        if type(child) ~= "table" then
+          table.insert(parts, string.format("%q", tostring(child)))
+          skip_child = true
+        end
 
-                if child.name then
-                    table.insert(parts, string.format("%q", child.name))
-                end
+        if not skip_child then
+          if child.name then
+            table.insert(parts, string.format("%q", child.name))
+          end
                 if child.entities then
                     table.insert(parts, #child.entities .. " entities")
                 end
@@ -427,16 +443,19 @@ util.dump_ruin_set = function(tbl, depth)
                     line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
                 else
                     line_content = line_content .. " }"
-                end
+          end
 
-                table.insert(out, line_content)
-            end
-
-            table.insert(out, ind .. "  },")
+          table.insert(out, line_content)
+        else
+          table.insert(out, ind .. "    { " .. table.concat(parts, ", ") .. " }")
         end
-    end
+      end
 
-    -- remove trailing comma
+      table.insert(out, ind .. "  },")
+    end
+  end
+
+  -- remove trailing comma
     if #out > 2 then
         out[#out] = out[#out]:gsub(",$", "")
     end
