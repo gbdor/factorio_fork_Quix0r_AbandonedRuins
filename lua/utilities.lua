@@ -470,80 +470,80 @@ end
 local function summarize_ruin_collection(obj, opts)
   local level = opts.indent_index or 0
 
-  if is_ruin(obj) then
+  if is_ruin(obj) then           -- just one ruin (normally displayed only if opts.verbose == true)
     return summarize_ruin(obj)
 
-  elseif is_size_wrapper(obj) then
-        -- anonymous entries
-        local anon_entries, named_entries = {}, {}
-        for k,v in pairs(obj) do
-          if type(k) == "number" then
-            table.insert(anon_entries, v)
-          else
-            named_entries[k] = v
-          end
-        end
+  elseif is_size_wrapper(obj) then    -- "large", "small", ... just under ruinset
+    local anon_entries, named_entries = {}, {}
 
-        local out = {}
-
-        -- named first
-        for k,v in pairs(named_entries) do
-          table.insert(out, summarize_size_wrapper(v, level, k))
-        end
-        -- anonymous
-        if #anon_entries > 0 then
-          table.insert(out, summarize_size_wrapper(anon_entries, level, "anonymous"))
-        end
-        return table.concat(out, "\n")
-
-
-      elseif is_ruinset(obj) then
-        local out = {}
-        -- leading comment with counts
-        local counts = {}
-        local anon_count = 0
-        for k,v in pairs(obj) do
-          if type(k) == "number" then
-            anon_count = anon_count + 1
-          else
-            if type(v) == "table" then
-              table.insert(counts, string.format("%s=%d", k, #v))
-            end
-          end
-        end
-        if anon_count > 0 then
-          table.insert(counts, string.format("anonymous=%d", anon_count))
-        end
-        table.insert(out, indent(level) .. "-- #" .. table.concat(counts,", "))
-
-        -- print each wrapper
-        table.insert(out, indent(level) .. "{")
-          for k,v in pairs(obj) do
-            if type(v) == "table" then
-              table.insert(out, summarize_ruin_collection({[k]=v}, opts, level+1))
-            end
-          end
-        table.insert(out, indent(level) .. "}")
-        return table.concat(out, "\n")
-
-
-      elseif type(obj) == "table" then
-        -- foreign element / collection of ruinsets
-        local out = {}
-        table.insert(out, indent(level) .. "{")
-          for k,v in pairs(obj) do
-            local keypart = type(k) == "string" and tostring(k) .. " = " or ""
-            table.insert(out, indent(level+1) .. keypart .. summarize_ruin_collection(v, opts, level+1) .. ",")
-          end
-          if #out > 1 then
-            out[#out] = out[#out]:gsub(",$", "")
-          end
-        table.insert(out, indent(level) .. "}")
-        return table.concat(out, "\n")
+    for k,v in pairs(obj) do
+      if type(k) == "number" then
+        table.insert(anon_entries, v)
       else
-        return tostring(obj)
+        named_entries[k] = v
       end
     end
+
+    local out = {}
+
+    -- named first
+    for k,v in pairs(named_entries) do
+      table.insert(out, summarize_size_wrapper(v, level, k))
+    end
+    -- anonymous
+    if #anon_entries > 0 then
+      table.insert(out, summarize_size_wrapper(anon_entries, level, "anonymous"))
+    end
+    return table.concat(out, "\n")
+
+  elseif is_ruinset(obj) then   -- ruinset
+    local out = {}
+    local counts = {}
+    local anon_count = 0
+
+    for k,v in pairs(obj) do
+      if type(k) == "number" then
+        anon_count = anon_count + 1
+      else
+        if type(v) == "table" then
+        table.insert(counts, string.format("%s=%d", k, #v))
+      end
+    end
+      end
+      if anon_count > 0 then
+      table.insert(counts, string.format("anonymous=%d", anon_count))
+      end
+      table.insert(out, indent(level) .. "-- #" .. table.concat(counts,", "))
+
+      -- print each wrapper
+      table.insert(out, indent(level) .. "{")
+      for k,v in pairs(obj) do
+        if type(v) == "table" then
+          table.insert(out, summarize_ruin_collection({[k]=v}, opts, level+1))
+        end
+      end
+
+    table.insert(out, indent(level) .. "}")
+    return table.concat(out, "\n")
+
+  elseif type(obj) == "table" then    -- foreign element / collection of ruinsets
+    local out = {}
+
+    table.insert(out, indent(level) .. "{")
+    for k,v in pairs(obj) do
+      local keypart = type(k) == "string" and tostring(k) .. " = " or ""
+      table.insert(out, indent(level+1) .. keypart .. summarize_ruin_collection(v, opts, level+1) .. ",")
+    end
+    if #out > 1 then
+      out[#out] = out[#out]:gsub(",$", "")
+    end
+    table.insert(out, indent(level) .. "}")
+    return table.concat(out, "\n")
+
+  else
+    return tostring(obj)
+  end
+end
 
 
 
