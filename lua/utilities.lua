@@ -415,16 +415,16 @@ local function is_size_wrapper(t)
 
     for k,v in pairs(t) do
       if is_ruin(v) then 
-        if debug_utils then log(string.format( "[is_size_wrapper] TRUE - '%s' is a size wrapper, it contains a ruin", t.name or type(t))) end
+        if debug_utils then log(string.format("[is_size_wrapper] TRUE - '%s' is a size wrapper, it contains a ruin", t.name or type(t))) end
         return true 
       end
     end
 
-    if debug_utils then log(string.format( "[is_size_wrapper] FALSE - '%s' is not a size wrapper, it contains no ruin", t.name or type(t))) end
+    if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, it contains no ruin", t.name or type(t))) end
     return false
   end
 
-  if debug_utils then log(string.format( "[is_size_wrapper] FALSE - '%s' is not a size wrapper, because not a table", type(t))) end
+  if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, because not a table", type(t))) end
   return false
 end
 
@@ -437,18 +437,24 @@ local function is_ruinset(t)
   if type(t) == "table" then 
     for _, k in pairs({"small","medium","large"}) do
       if t[k] then 
-        if debug_utils then log(string.format( "[is_ruinset] TRUE - '%s' is a ruinset, because it contains a sizewrapper named small/medium/large", t.name or type(t))) end
+        if debug_utils then log(string.format("[is_ruinset] TRUE - '%s' is a ruinset, because it contains a sizewrapper named small/medium/large", t.name or type(t))) end
         return true 
       end
     end
 
-    if debug_utils then log(string.format( "[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))) end
+    if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))) end
     return false
   end
 
-  if debug_utils then log(string.format( "[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
+  if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
   return false
 end
+
+
+
+
+-- pre delcaration. this allows call to that function even if implemented lower in the file
+local summarize_object = function(...) return nil end
 
 
 local function summarize_ruin(e, indent_level, opts)
@@ -466,141 +472,181 @@ local function summarize_ruin(e, indent_level, opts)
   if e.tiles    then table.insert(parts, count_list(e.tiles) .. " tiles") end
   if e.items    then table.insert(parts, count_list(e.items) .. " items") end
 
-  -- append foreign elements using serpent.block (shallow)
-  for k, v in pairs(e) do
-    if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" then
-      table.insert(parts, string.format("%s=%s", k, serpent.block(v, {maxlevel=1, comment=false})))
-    end
-  end
+  -- -- append foreign elements using serpent.block (shallow)
+  -- for k, v in pairs(e) do
+  --   if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" then
+  --     table.insert(parts, string.format("%s=%s", k, serpent.block(v, {maxlevel=1, comment=false})))
+  --   end
+  -- end
 
   local out = "{ " .. table.concat(parts, ", ") .. " }"
 
-  if debug_utils then log(string.format( "[summarize_ruin] would return '%s' - SERPENT =\n%s", out, serpent.block(e))) end
+  if debug_utils then log(string.format("[summarize_ruin] would return '%s' - SERPENT =\n%s", out, serpent.block(e))) end
   return out
 end
 
-
-
-
 local function summarize_size_wrapper(t, key, indent_level, opts)
-  if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
-  if not opts then error("[summarize_size_wrapper] called without an options structure") end
+  if indent_level == nil then error("[summarize_size_wrapper] indent_level = nil") end
+  if not opts then error("[summarize_size_wrapper] called without options") end
 
+  if debug_utils then log(string.format("[summarize_size_wrapper] ENTER key=%s indent=%s verbose=%s", tostring(key), tostring(indent_level), tostring(opts.verbose))) end
   debug_utils = true
+  key = key or "wrapper"
 
+  -- Separate named vs anonymous entries internally
+  local named_entries = {}
+  local anon_entries = {}
 
-  local out = {}
-  local count = #t
-  local label = key or tostring(key) or '""'
-
-  if debug_utils then log(string.format( "[summarize_size_wrapper] key '%s' -> label '%s' (OPTIONS =<serpent>)%s", tostring(key), tostring(label), serpent.block(opts))) end
-
-  table.insert(out, string.format("%s%s[%d] = {", indent(indent_level), label, count))
-
-  if opts.verbose then 
-    for i, ruin in ipairs(t) do
-      local my_indent = indent(indent_level+1)
-      local ruin_summary = summarize_ruin(ruin, indent_level, opts)
-      local comma = (i<#t and "," or "")
-      if debug_utils then log(string.format( "[summarize_size_wrapper] concating '%s', '%s', '%s'", tostring(my_indent), tostring(ruin_summary), tostring(comma))) end
-      table.insert(out,  my_indent .. ruin_summary .. comma)
+  for k,v in pairs(t) do
+    if type(k) == "number" then
+      table.insert(anon_entries, v)
+    else
+      named_entries[k] = v
     end
   end
 
-    if #t > 0 then
-      out[#out] = out[#out]:gsub(",$", "")
+  local out = {}
+
+  -- Print named entries first
+  if opts.verbose then
+    for k,v in pairs(named_entries) do
+      local count = #v
+      if debug_utils then log(string.format("[summarize_size_wrapper]: named entry key=%s type(v)=%s #v=%d", k, type(v), #v)) end
+
+      table.insert(out, string.format("%s%s[%d] = {", indent(indent_level), k, count))
+      for i, ruin in ipairs(v) do
+        local my_indent = indent(indent_level + 1)
+        local ruin_summary = summarize_ruin(ruin, indent_level + 1, opts)
+        local comma = (i < #v and "," or "")
+        table.insert(out, my_indent .. ruin_summary .. comma)
+      end
+      table.insert(out, indent(indent_level) .. "}")
     end
 
-  table.insert(out, indent(indent_level) .. "}")
+    -- Merge all anonymous entries under single label
+    if #anon_entries > 0 then
+      local count = #anon_entries
+      table.insert(out, string.format("%sanonymous[%d] = {", indent(indent_level), count))
+      for i, ruin in ipairs(anon_entries) do
+        local my_indent = indent(indent_level + 1)
+        local ruin_summary = summarize_ruin(ruin, indent_level + 1, opts)
+        local comma = (i < #anon_entries and "," or "")
+        table.insert(out, my_indent .. ruin_summary .. comma)
+      end
+      table.insert(out, indent(indent_level) .. "}")
+    end
+
+  else
+    -- Non-verbose compact summary
+    local ruin_count = 0
+    for _, v in pairs(t) do
+      if type(v) == "table" and is_ruin(v) then
+        ruin_count = ruin_count + 1
+      end
+    end
+
+    local foreign_keys = {}
+    for k,v in pairs(t) do
+      if type(k) ~= "number" and not is_ruin(v) then
+        table.insert(foreign_keys, k)
+      end
+    end
+
+    local foreign_str = (#foreign_keys > 0) and " <" .. table.concat(foreign_keys, ",") .. ">" or ""
+    table.insert(out, string.format("{ %d ruins%s }", ruin_count, foreign_str))
+  end
+
+  if debug_utils then log(string.format("[summarize_size_wrapper] RETURNING lines=%d", #out)) end
   return table.concat(out, "\n")
 end
 
+local function summarize_ruinset(obj, indent_level, opts)
+  if indent_level == nil then error("[summarize_ruinset] indent_level = nil") end
+  if not opts then error("[summarize_ruinset] called without options") end
 
-
-local function summarize_ruin_collection(obj, indent_level, opts)
-  if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
-  if not opts then error("[summarize_ruin_collection] called without an options structure") end
-
+  if debug_utils then log(string.format("[summarize_ruinset] ENTER indent=%s verbose=%s", tostring(indent_level), tostring(opts.verbose))) end
   debug_utils = true
+  local out = {}
+  local counts = {}
+  local anon_count = 0
 
-  if is_ruin(obj) then           -- just one ruin (displayed even if opts.verbose == true)
-    return summarize_ruin(obj, indent_level, opts)
-
-  elseif is_size_wrapper(obj) then
-    local anon_entries, named_entries = {}, {}
-
-    for k,v in pairs(obj) do
-      if type(k) == "number" then
-        table.insert(anon_entries, v)
-      else
-        named_entries[k] = v
-      end
+  -- Count named/anonymous size wrappers
+  for k,v in pairs(obj) do
+    if type(k) == "number" then
+      anon_count = anon_count + 1
+    elseif type(v) == "table" then
+      table.insert(counts, string.format("%s=%d", k, #v))
     end
+  end
+  if anon_count > 0 then
+    table.insert(counts, string.format("anonymous=%d", anon_count))
+  end
 
-    local out = {}
+  -- Always print heading
+  table.insert(out, indent(indent_level) .. "-- #" .. table.concat(counts, ", "))
 
-    -- print named entries first
-    for k,v in pairs(named_entries) do
-      table.insert(out, summarize_size_wrapper(v, k, indent_level, opts))
-    end
-
-    -- merge all anonymous entries under single label
-    if #anon_entries > 0 then
-      table.insert(out, summarize_size_wrapper(anon_entries, "anonymous", indent_level, opts))
-    end
-
-    return table.concat(out, "\n")
-
-  elseif is_ruinset(obj) then   -- ruinset
-    local out = {}
-    local counts = {}
-    local anon_count = 0
-
-    for k,v in pairs(obj) do
-      if type(k) == "number" then
-        anon_count = anon_count + 1
-      else
-        if type(v) == "table" then
-        table.insert(counts, string.format("%s=%d", k, #v))
-      end
-    end
-      end
-      if anon_count > 0 then
-      table.insert(counts, string.format("anonymous=%d", anon_count))
-      end
-      table.insert(out, indent(indent_level) .. "-- #" .. table.concat(counts,", "))
-
-      -- print each wrapper
-      table.insert(out, indent(indent_level) .. "{")
-      for k,v in pairs(obj) do
-        if type(v) == "table" then
-          table.insert(out, summarize_ruin_collection(v, indent_level+1, opts))
-        end
-      end
-
-    table.insert(out, indent(indent_level) .. "}")
-    return table.concat(out, "\n")
-
-  elseif type(obj) == "table" then    -- foreign element / collection of ruinsets
-    local out = {}
-
+  if opts.verbose then
+    -- Print each wrapper using dispatcher
     table.insert(out, indent(indent_level) .. "{")
     for k,v in pairs(obj) do
-      local keypart = type(k) == "string" and tostring(k) .. " = " or ""
-      table.insert(out, indent(indent_level+1) .. keypart .. summarize_ruin_collection(v, indent_level+1, opts) .. ",")
-    end
-    if #out > 1 then
-      out[#out] = out[#out]:gsub(",$", "")
+      if type(v) == "table" then
+        table.insert(out, summarize_object(v, indent_level + 1, opts))
+      end
     end
     table.insert(out, indent(indent_level) .. "}")
-    return table.concat(out, "\n")
-
-  else
-    return tostring(obj)
   end
+
+  if debug_utils then log(string.format("[summarize_ruinset] RETURNING lines=%d", #out)) end
+  return table.concat(out, "\n")
 end
 
+local function summarize_foreign(obj, indent_level, opts)
+  if indent_level == nil then error("[summarize_foreign] indent_level = nil") end
+  if not opts then error("[summarize_foreign] called without options") end
 
+  if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
+  debug_utils = true
+  local out = {}
+  local keypart = ""
+
+  table.insert(out, indent(indent_level) .. "{")
+
+  for k,v in pairs(obj) do
+    keypart = (type(k) == "string") and k .. " = " or ""
+    table.insert(out, indent(indent_level+1) .. keypart .. summarize_object(v, indent_level+1, opts) .. ",")
+  end
+
+  if #out > 1 then
+    out[#out] = out[#out]:gsub(",$", "") -- remove trailing comma
+  end
+
+  table.insert(out, indent(indent_level) .. "}")
+  if debug_utils then log(string.format("[summarize_foreign] RETURNING lines=%d\n%s", #out, table.concat(out, "\n") )) end
+  return table.concat(out, "\n")
+end
+
+local function summarize_object(obj, indent_level, opts)
+  if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s opts=<serpent>\n%s", type(obj), tostring(indent_level), serpent.block(opts))) end
+  if indent_level == nil then error("[summarize_object] indent_level = nil") end
+  if not opts then error("[summarize_object] called without options") end
+
+  local result
+
+  if is_ruin(obj) then
+    result = summarize_ruin(obj, indent_level, opts)
+  elseif is_size_wrapper(obj) then
+    result = summarize_size_wrapper(obj, nil, indent_level, opts)
+  elseif is_ruinset(obj) then
+    result = summarize_ruinset(obj, indent_level, opts)
+  elseif type(obj) == "table" then
+    result = summarize_foreign(obj, indent_level, opts)
+  else
+    result = tostring(obj)
+  end
+
+  if debug_utils then log(string.format("[summarize_object] RETURNING type=%s value='%s'", type(result), tostring(result) )) end
+  return result or tostring(result)
+end
 
 
 
@@ -633,13 +679,13 @@ util.dump_ruin_set = function(tbl, opts)
 
   debug_utils = true
 
-  local out = summarize_ruin_collection(tbl, indent_level, callee_opts)
+  local out = summarize_object(tbl, indent_level, callee_opts)
 
-  if debug_utils then log(string.format("[dump_ruin_set] (<serpent>, {indent_index=%s, verbose=%s}) RETURNING <DUMP>\n<SERPENT>=%s\n\n<DUMP>=%s\n", 
-    opts.indent_index, 
-    opts.verbose, 
-    serpent.block(tbl),
-    out)) end
+  -- if debug_utils then log(string.format("[dump_ruin_set] (<serpent>, {indent_index=%s, verbose=%s}) RETURNING <DUMP>\n<SERPENT>=%s\n\n<DUMP>=\n%s\n", 
+  --   opts.indent_index, 
+  --   opts.verbose, 
+  --   serpent.block(tbl),
+  --   out)) end
 
   return out
 end
