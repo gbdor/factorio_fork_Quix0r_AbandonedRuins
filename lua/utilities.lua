@@ -565,16 +565,19 @@ Rules:
 - indentation depends on nesting level
 --]]
 ---@param tbl table to be printed
----@param opt {} options. {indent_index=<int root indentation level or 0>, verbose=<true to print each ruin>}
+---@param opts {} options. {indent_index=<int root indentation level or 0>, verbose=<true to print each ruin>}
 ---@return string printable description
 util.dump_ruin_set = function(tbl, opts)
   local opts = opts or {}
   opts.indent_index = opts.indent_index or 0
-  opts.verbose = opts.verbose or 0
+  opts.verbose = opts.verbose or false
 
-  if debug_utils then log(string.format("[dump_ruin_set] CALLED with (<serpent> then log(string.format(%s, %s) - SERPENT=\n%s", tostring(_depth), tostring(_verbose), serpent.block(_tbl))) end
+  if debug_utils then log(string.format("[dump_ruin_set] CALLED with (<serpent>, {indent_index=%s, verbose=%s}) - SERPENT=\n%s", 
+    opts.indent_index, 
+    opts.verbose, 
+    serpent.block(tbl))) end
 
-  return summarize_ruin_collection(_tbl, opts)
+  return summarize_ruin_collection(tbl, opts)
 end
 
 
