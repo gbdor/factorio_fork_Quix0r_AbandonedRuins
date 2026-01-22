@@ -27,7 +27,7 @@ local function welcomeprint()
 
   if debug_log then 
     log(string.format("[welcomeprint] Current ruin set is %s (%s)", current_ruinset_name, utils.dump_ruin_set(ruinsets.get(current_ruinset_name))))
-    log(string.format("[welcomeprint] All known ruinsets: %s", utils.dump_ruin_set(ruinsets.all(), 0, true)))
+    log(string.format("[welcomeprint] All known ruinsets: %s", utils.dump_ruin_set(ruinsets.all(), {verbose=true})))
   end
 
   local msg = string.format("[Abandoned Ruins] Using ruin set '%s' containing %s", current_ruinset_name, utils.dump_ruin_set(ruinsets.get(current_ruinset_name))      )
