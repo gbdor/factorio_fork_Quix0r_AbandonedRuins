@@ -410,7 +410,10 @@ end
 
 
 local function summarize_ruin(e, opts)
-  if opts and opts.verbose == false then return end
+  if not opts then error("[summarize_ruin] called without an options structure") end
+  if not opts.verbose then return "" end
+
+  debug_utils = true
 
   local parts = {}
 
@@ -439,30 +442,32 @@ end
 
 -- Format a size wrapper (list of ruins)
 local function summarize_size_wrapper(t, key, opts)
-  local level = opts.indent_index or 0
+  if not opts then error("[summarize_size_wrapper] called without an options structure") end
+
   local out = {}
   local count = #t
   local label = key or tostring(key) or '""'
 
-  table.insert(out, string.format("%s%s[%d] = {", indent(level), label, count))
+  if debug_utils then log(string.format( "[summarize_size_wrapper] key '%s' -> label '%s' (OPTIONS =<serpent>)%s", tostring(key), tostring(label), serpent.block(opts))) end
+  table.insert(out, string.format("%s%s[%d] = {", indent(opts.indent_index), label, count))
 
     for _, ruin in ipairs(t) do
-      table.insert(out, indent(level+1) .. summarize_ruin(ruin) .. ",")
+      table.insert(out, indent(opts.indent_index+1) .. summarize_ruin(ruin) .. ",")
     end
     if #t > 0 then
       out[#out] = out[#out]:gsub(",$", "")
     end
-  table.insert(out, indent(level) .. "}")
+  table.insert(out, indent(opts.indent_index) .. "}")
   return table.concat(out, "\n")
 end
 
 
 -- Dispatcher function
 local function summarize_ruin_collection(obj, opts)
-  local level = opts.indent_index or 0
+  if not opts then error("[summarize_ruin_collection] called without an options structure") end
 
   if is_ruin(obj) then           -- just one ruin (normally displayed only if opts.verbose == true)
-    return summarize_ruin(obj)
+    return summarize_ruin(obj, opts)
 
   elseif is_size_wrapper(obj) then    -- "large", "small", ... just under ruinset
     local anon_entries, named_entries = {}, {}
@@ -479,11 +484,11 @@ local function summarize_ruin_collection(obj, opts)
 
     -- named first
     for k,v in pairs(named_entries) do
-      table.insert(out, summarize_size_wrapper(v, level, k))
+      table.insert(out, summarize_size_wrapper(v, k, opts))
     end
     -- anonymous
     if #anon_entries > 0 then
-      table.insert(out, summarize_size_wrapper(anon_entries, level, "anonymous"))
+      table.insert(out, summarize_size_wrapper(anon_entries, "anonymous", opts))
     end
     return table.concat(out, "\n")
 
@@ -504,31 +509,33 @@ local function summarize_ruin_collection(obj, opts)
       if anon_count > 0 then
       table.insert(counts, string.format("anonymous=%d", anon_count))
       end
-      table.insert(out, indent(level) .. "-- #" .. table.concat(counts,", "))
+      table.insert(out, indent(opts.indent_index) .. "-- #" .. table.concat(counts,", "))
 
       -- print each wrapper
-      table.insert(out, indent(level) .. "{")
+      table.insert(out, indent(opts.indent_index) .. "{")
       for k,v in pairs(obj) do
         if type(v) == "table" then
-          table.insert(out, summarize_ruin_collection({[k]=v}, opts, level+1))
+          opts.indent_index = opts.indent_index+1
+          table.insert(out, summarize_ruin_collection(v, opts))
         end
       end
 
-    table.insert(out, indent(level) .. "}")
+    table.insert(out, indent(opts.indent_index) .. "}")
     return table.concat(out, "\n")
 
   elseif type(obj) == "table" then    -- foreign element / collection of ruinsets
     local out = {}
 
-    table.insert(out, indent(level) .. "{")
+    table.insert(out, indent(opts.indent_index) .. "{")
     for k,v in pairs(obj) do
       local keypart = type(k) == "string" and tostring(k) .. " = " or ""
-      table.insert(out, indent(level+1) .. keypart .. summarize_ruin_collection(v, opts, level+1) .. ",")
+      opts.indent_index = opts.indent_index+1
+      table.insert(out, indent(opts.indent_index) .. keypart .. summarize_ruin_collection(v, opts) .. ",")
     end
     if #out > 1 then
       out[#out] = out[#out]:gsub(",$", "")
     end
-    table.insert(out, indent(level) .. "}")
+    table.insert(out, indent(opts.indent_index) .. "}")
     return table.concat(out, "\n")
 
   else
