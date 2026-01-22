@@ -22,6 +22,17 @@ util.debugprint = __DebugAdapter and __DebugAdapter.print or function() end
 
 -----------------------
 
+---@param is_enabled bool
+---@param format_str string printf-like format
+---@param ... printf-like values
+---@return MapPosition
+util.dlog = function (is_enabled, format_str, ...)
+    if is_enabled then
+        log(string.format(format_str, ...))
+    end
+end
+-----------------------
+
 ---@param chunk_position ChunkPosition
 ---@return MapPosition
 util.get_center_of_chunk = function(chunk_position)
@@ -344,121 +355,229 @@ end
 
 -----------------------
 
-local function is_array(t)
-    local i = 0
-    for k in pairs(t) do
-        i = i + 1
-        if k ~= i then return false end
-    end
+
+local function indent(level)
+  return string.rep("  ", level or 0)
+end
+
+local function count_list(t)
+  return (type(t) == "table") and #t or 0
+end
+
+
+-- Check if table is a ruin
+local function is_ruin(t)
+
+  if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil) then
+    util.dlog(debug_utils,"[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))
     return true
+  else
+    util.dlog(debug_utils,"[is_ruin] FALSE - Not a ruin : %s", type(t))
+    return false
+  end
 end
 
-local function indent(n)
-    return string.rep("  ", n)
+-- Check if table is a size wrapper (collection of ruins)
+local function is_size_wrapper(t)
+
+  if type(t) == "table" then 
+
+    for k,v in pairs(t) do
+      if is_ruin(v) then 
+        util.dlog(debug_utils, "[is_size_wrapper] TRUE - '%s' is a size wrapper, it contains a ruin", t.name or type(t))
+        return true 
+      end
+    end
+
+    util.dlog(debug_utils, "[is_size_wrapper] FALSE - '%s' is not a size wrapper, it contains no ruin", t.name or type(t))
+    return false
+  end
+
+  util.dlog(debug_utils, "[is_size_wrapper] FALSE - '%s' is not a size wrapper, because not a table", type(t))
+  return false
 end
 
--- builds a printable string summing up a ruins table content
----@param tbl table to be printed
----@param depth int recursive depth
----@return string printable description
-util.dump_ruin_set = function(tbl, depth, detailed_print)
 
-    if type(tbl) ~= "table" then
-        log(string.format("[util.dump_ruin_set]: WARN: called with a non-table %s", tostring(tbl)))
-        return tostring(tbl)
+-- Check if table is a ruinset (collection of size wrappers)
+local function is_ruinset(t)
+
+  if type(t) == "table" then 
+    for _, k in pairs({"small","medium","large"}) do
+      if t[k] then 
+        util.dlog(debug_utils, "[is_ruinset] TRUE - '%s' is a ruinset, because it contains a sizewrapper named small/medium/large", t.name or type(t))
+        return true 
+      end
     end
 
-    depth = depth or 0
-    local ind = string.rep("  ", depth)
-    local out = {}
+    util.dlog(debug_utils, "[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))
+    return false
+  end
 
-    -- top-level comment
-    if depth == 0 then
-        local summary_parts = {}
-        for k, v in pairs(tbl) do
-            if type(v) == "table" then
-                table.insert(summary_parts, string.format("%s=%d", k, #v))
-            end
-        end
-        table.insert(out, "-- #" .. table.concat(summary_parts, ", "))
+  util.dlog(debug_utils, "[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))
+  return false
+end
+
+
+local function summarize_ruin(e, opts)
+  if opts and opts.verbose == false then return end
+
+  local parts = {}
+
+  if e.name then
+    table.insert(parts, string.format("'%q'", e.name))
+  end
+  if e.entities then table.insert(parts, count_list(e.entities) .. " entities") end
+  if e.tiles    then table.insert(parts, count_list(e.tiles) .. " tiles") end
+  if e.items    then table.insert(parts, count_list(e.items) .. " items") end
+
+  -- append foreign elements using serpent.block (shallow)
+  for k, v in pairs(e) do
+    if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" then
+      table.insert(parts, string.format("%s=%s", k, serpent.block(v, {maxlevel=1, comment=false})))
     end
+  end
 
-    if detailed_print then
-      table.insert(out, "{")
+  local out = "{ " .. table.concat(parts, ", ") .. " }"
 
-      for k, v in pairs(tbl) do
-          if type(v) == "table" then
-              -- COLLAPSE ROOT ENTITIES, TILES, OR ITEMS TABLE: only print count
-              if (k == "entities" or k == "tiles" or k == "items") and is_array(v) then
-                  table.insert(out, ind .. "  { " .. #v .. " " .. k .. " }")
-              else
-                  local count = #v
-                  table.insert(out, ind .. "  " .. k .. "[" .. count .. "] = {")
+  util.dlog(debug_utils, "[summarize_ruin] would return '%s' - SERPENT =\n%s", out, serpent.block(e))
+  return out
+end
 
-                  for _, child in ipairs(v) do
-                      local parts = {}
 
-                      if type(child) ~= "table" then 
-                          table.insert(parts, string.format("%q", tostring(child)))
-                      else
-                          -- only summarize children with name + entities/tiles/items
-                          if child.name and child.entities and is_array(child.entities) then
-                              table.insert(out, ind .. "    { " .. string.format("%q, %d entities", child.name, #child.entities) .. " }")
-                          elseif child.name and child.tiles and is_array(child.tiles) then
-                              table.insert(out, ind .. "    { " .. string.format("%q, %d tiles", child.name, #child.tiles) .. " }")
-                          elseif child.name and child.items and is_array(child.items) then
-                              table.insert(out, ind .. "    { " .. string.format("%q, %d items", child.name, #child.items) .. " }")
-                          else
-                              -- handle other nested tables compactly
-                              if child.name then
-                                  table.insert(parts, string.format("%q", child.name))
-                              end
-                              if child.entities then
-                                  table.insert(parts, #child.entities .. " entities")
-                              end
-                              if child.tiles then
-                                  table.insert(parts, #child.tiles .. " tiles")
-                              end
-                              if child.items then
-                                  local c = 0
-                                  for _ in pairs(child.items) do c = c + 1 end
-                                  table.insert(parts, c .. " items")
-                              end
 
-                              local nested_lines = {}
-                              for nk, nv in pairs(child) do
-                                  if type(nv) == "table" and nk ~= "entities" and nk ~= "tiles" and nk ~= "items" and nk ~= "x" and nk ~= "y" and nk ~= "name" then
-                                      table.insert(nested_lines, nk .. "[" .. #nv .. "] = " .. util.dump_ruin_set(nv, depth + 2, detailed_print))
-                                  end
-                              end
 
-                              local line_content = ind .. "    { " .. table.concat(parts, ", ")
-                              if #nested_lines > 0 then
-                                  line_content = line_content .. ", " .. table.concat(nested_lines, ", ") .. " }"
-                              else
-                                  line_content = line_content .. " }"
-                              end
-                              table.insert(out, line_content)
-                          end
-                      end
-                  end
+-- Format a size wrapper (list of ruins)
+local function summarize_size_wrapper(t, key, opts)
+  local level = opts.indent_index or 0
+  local out = {}
+  local count = #t
+  local label = key or tostring(key) or '""'
 
-                  table.insert(out, ind .. "  },")
-              end
+  table.insert(out, string.format("%s%s[%d] = {", indent(level), label, count))
+
+    for _, ruin in ipairs(t) do
+      table.insert(out, indent(level+1) .. summarize_ruin(ruin) .. ",")
+    end
+    if #t > 0 then
+      out[#out] = out[#out]:gsub(",$", "")
+    end
+  table.insert(out, indent(level) .. "}")
+  return table.concat(out, "\n")
+end
+
+
+-- Dispatcher function
+local function summarize_ruin_collection(obj, opts)
+  local level = opts.indent_index or 0
+
+  if is_ruin(obj) then
+    return summarize_ruin(obj)
+
+  elseif is_size_wrapper(obj) then
+        -- anonymous entries
+        local anon_entries, named_entries = {}, {}
+        for k,v in pairs(obj) do
+          if type(k) == "number" then
+            table.insert(anon_entries, v)
+          else
+            named_entries[k] = v
           end
-      end
+        end
 
-      -- remove trailing comma
-      if #out > 2 then
-          out[#out] = out[#out]:gsub(",$", "")
-      end
+        local out = {}
 
-      table.insert(out, ind .. "}")
+        -- named first
+        for k,v in pairs(named_entries) do
+          table.insert(out, summarize_size_wrapper(v, level, k))
+        end
+        -- anonymous
+        if #anon_entries > 0 then
+          table.insert(out, summarize_size_wrapper(anon_entries, level, "anonymous"))
+        end
+        return table.concat(out, "\n")
+
+
+      elseif is_ruinset(obj) then
+        local out = {}
+        -- leading comment with counts
+        local counts = {}
+        local anon_count = 0
+        for k,v in pairs(obj) do
+          if type(k) == "number" then
+            anon_count = anon_count + 1
+          else
+            if type(v) == "table" then
+              table.insert(counts, string.format("%s=%d", k, #v))
+            end
+          end
+        end
+        if anon_count > 0 then
+          table.insert(counts, string.format("anonymous=%d", anon_count))
+        end
+        table.insert(out, indent(level) .. "-- #" .. table.concat(counts,", "))
+
+        -- print each wrapper
+        table.insert(out, indent(level) .. "{")
+          for k,v in pairs(obj) do
+            if type(v) == "table" then
+              table.insert(out, summarize_ruin_collection({[k]=v}, opts, level+1))
+            end
+          end
+        table.insert(out, indent(level) .. "}")
+        return table.concat(out, "\n")
+
+
+      elseif type(obj) == "table" then
+        -- foreign element / collection of ruinsets
+        local out = {}
+        table.insert(out, indent(level) .. "{")
+          for k,v in pairs(obj) do
+            local keypart = type(k) == "string" and tostring(k) .. " = " or ""
+            table.insert(out, indent(level+1) .. keypart .. summarize_ruin_collection(v, opts, level+1) .. ",")
+          end
+          if #out > 1 then
+            out[#out] = out[#out]:gsub(",$", "")
+          end
+        table.insert(out, indent(level) .. "}")
+        return table.concat(out, "\n")
+      else
+        return tostring(obj)
+      end
     end
 
-    return table.concat(out, "\n")
+
+
+
+
+
+-----------------------
+
+
+--[[ 
+  Builds a printable string summing up a ruins table content
+  Unified Ruin/Size-wrapper/Ruinset/Collection formatter
+  Rules:
+    - ruins: contain at least one of entities, tiles, items
+    - size wrappers: collection of ruins, keyed or anonymous
+    - ruinsets: collection of size wrappers, at least one small/medium/large
+    - collections of ruinsets: printed as lists/dicts
+    - foreign elements: printed top-level only
+    - indentation depends on nesting level
+    --]]
+---@param tbl table to be printed
+---@param opt {} options. {indent_index=<int root indentation level or 0>, verbose=<true to print each ruin>}
+---@return string printable description
+util.dump_ruin_set = function(tbl, opts)
+    local opts = opts or {}
+    opts.indent_index = opts.indent_index or 0
+    opts.verbose = opts.verbose or 0
+
+  util.dlog("[dump_ruin_set] CALLED with (<serpent>,%s, %s) - SERPENT=\n%s", tostring(_depth), tostring(_verbose), serpent.block(_tbl))
+
+  return summarize_ruin_collection(_tbl, opts)
 end
 
 
+-----------------------
 
 return util
