@@ -451,9 +451,9 @@ local function is_ruinset(t)
 end
 
 
-local function summarize_ruin(e, opts)
+local function summarize_ruin(e, indent_level, opts)
+  if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
   if not opts then error("[summarize_ruin] called without an options structure") end
-  if not opts.verbose then return "" end
 
   debug_utils = true
 
@@ -482,12 +482,11 @@ end
 
 
 
--- Format a size wrapper (list of ruins)
-local function summarize_size_wrapper(t, key, opts)
+local function summarize_size_wrapper(t, key, indent_level, opts)
+  if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
   if not opts then error("[summarize_size_wrapper] called without an options structure") end
 
   debug_utils = true
-
 
 
   local out = {}
@@ -495,29 +494,39 @@ local function summarize_size_wrapper(t, key, opts)
   local label = key or tostring(key) or '""'
 
   if debug_utils then log(string.format( "[summarize_size_wrapper] key '%s' -> label '%s' (OPTIONS =<serpent>)%s", tostring(key), tostring(label), serpent.block(opts))) end
-  table.insert(out, string.format("%s%s[%d] = {", indent(opts.indent_index), label, count))
 
-    for _, ruin in ipairs(t) do
-      table.insert(out, indent(opts.indent_index+1) .. summarize_ruin(ruin) .. ",")
+  table.insert(out, string.format("%s%s[%d] = {", indent(indent_level), label, count))
+
+  if opts.verbose then 
+    for i, ruin in ipairs(t) do
+      local my_indent = indent(indent_level+1)
+      local ruin_summary = summarize_ruin(ruin, indent_level, opts)
+      local comma = (i<#t and "," or "")
+      if debug_utils then log(string.format( "[summarize_size_wrapper] concating '%s', '%s', '%s'", tostring(my_indent), tostring(ruin_summary), tostring(comma))) end
+      table.insert(out,  my_indent .. ruin_summary .. comma)
     end
+  end
+
     if #t > 0 then
       out[#out] = out[#out]:gsub(",$", "")
     end
-  table.insert(out, indent(opts.indent_index) .. "}")
+
+  table.insert(out, indent(indent_level) .. "}")
   return table.concat(out, "\n")
 end
 
 
--- Dispatcher function
-local function summarize_ruin_collection(obj, opts)
+
+local function summarize_ruin_collection(obj, indent_level, opts)
+  if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
   if not opts then error("[summarize_ruin_collection] called without an options structure") end
 
   debug_utils = true
 
-  if is_ruin(obj) then           -- just one ruin (normally displayed only if opts.verbose == true)
-    return summarize_ruin(obj, opts)
+  if is_ruin(obj) then           -- just one ruin (displayed even if opts.verbose == true)
+    return summarize_ruin(obj, indent_level, opts)
 
-  elseif is_size_wrapper(obj) then    -- "large", "small", ... just under ruinset
+  elseif is_size_wrapper(obj) then
     local anon_entries, named_entries = {}, {}
 
     for k,v in pairs(obj) do
@@ -530,14 +539,16 @@ local function summarize_ruin_collection(obj, opts)
 
     local out = {}
 
-    -- named first
+    -- print named entries first
     for k,v in pairs(named_entries) do
-      table.insert(out, summarize_size_wrapper(v, k, opts))
+      table.insert(out, summarize_size_wrapper(v, k, indent_level, opts))
     end
-    -- anonymous
+
+    -- merge all anonymous entries under single label
     if #anon_entries > 0 then
-      table.insert(out, summarize_size_wrapper(anon_entries, "anonymous", opts))
+      table.insert(out, summarize_size_wrapper(anon_entries, "anonymous", indent_level, opts))
     end
+
     return table.concat(out, "\n")
 
   elseif is_ruinset(obj) then   -- ruinset
@@ -557,33 +568,31 @@ local function summarize_ruin_collection(obj, opts)
       if anon_count > 0 then
       table.insert(counts, string.format("anonymous=%d", anon_count))
       end
-      table.insert(out, indent(opts.indent_index) .. "-- #" .. table.concat(counts,", "))
+      table.insert(out, indent(indent_level) .. "-- #" .. table.concat(counts,", "))
 
       -- print each wrapper
-      table.insert(out, indent(opts.indent_index) .. "{")
+      table.insert(out, indent(indent_level) .. "{")
       for k,v in pairs(obj) do
         if type(v) == "table" then
-          opts.indent_index = opts.indent_index+1
-          table.insert(out, summarize_ruin_collection(v, opts))
+          table.insert(out, summarize_ruin_collection(v, indent_level+1, opts))
         end
       end
 
-    table.insert(out, indent(opts.indent_index) .. "}")
+    table.insert(out, indent(indent_level) .. "}")
     return table.concat(out, "\n")
 
   elseif type(obj) == "table" then    -- foreign element / collection of ruinsets
     local out = {}
 
-    table.insert(out, indent(opts.indent_index) .. "{")
+    table.insert(out, indent(indent_level) .. "{")
     for k,v in pairs(obj) do
       local keypart = type(k) == "string" and tostring(k) .. " = " or ""
-      opts.indent_index = opts.indent_index+1
-      table.insert(out, indent(opts.indent_index) .. keypart .. summarize_ruin_collection(v, opts) .. ",")
+      table.insert(out, indent(indent_level+1) .. keypart .. summarize_ruin_collection(v, indent_level+1, opts) .. ",")
     end
     if #out > 1 then
       out[#out] = out[#out]:gsub(",$", "")
     end
-    table.insert(out, indent(opts.indent_index) .. "}")
+    table.insert(out, indent(indent_level) .. "}")
     return table.concat(out, "\n")
 
   else
@@ -614,18 +623,25 @@ Rules:
 ---@param opts {} options. {indent_index=<int root indentation level or 0>, verbose=<true to print each ruin>}
 ---@return string printable description
 util.dump_ruin_set = function(tbl, opts)
-  local opts = opts or {}
-  opts.indent_index = opts.indent_index or 0
-  opts.verbose = opts.verbose or false
+  opts = opts or {}
+  local callee_opts = 
+  {
+    verbose = opts.verbose or false,
+  }
+  local indent_level = opts.indent_index or 0
+
 
   debug_utils = true
 
-  if debug_utils then log(string.format("[dump_ruin_set] CALLED with (<serpent>, {indent_index=%s, verbose=%s}) - SERPENT=\n%s", 
+  local out = summarize_ruin_collection(tbl, indent_level, callee_opts)
+
+  if debug_utils then log(string.format("[dump_ruin_set] (<serpent>, {indent_index=%s, verbose=%s}) RETURNING <DUMP>\n<SERPENT>=%s\n\n<DUMP>=%s\n", 
     opts.indent_index, 
     opts.verbose, 
-    serpent.block(tbl))) end
+    serpent.block(tbl),
+    out)) end
 
-  return summarize_ruin_collection(tbl, opts)
+  return out
 end
 
 
