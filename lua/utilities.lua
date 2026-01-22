@@ -1,6 +1,8 @@
 local constants = require("constants")
 local core_utils = require("__core__/lualib/util")
 
+debug_utils = true
+
 local util = {}
 
 util.ruin_half_sizes =
@@ -48,6 +50,10 @@ end
 ---@param needles table<string, boolean> The boolean should always be true, it is ignored.
 ---@return boolean @True if the haystack contains at least one of the needles from the table
 util.str_contains_any_from_table = function(haystack, needles)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
 if type(haystack) ~= "string" then
   error(string.format("haystack[]='%s' is not expected type 'string'", type(haystack)))
@@ -79,6 +85,10 @@ util.safe_insert = core_utils.insert_safe
 ---@param entity LuaEntity
 ---@param fluid_dict table<string, number> Dictionary of fluid names to amounts
 util.safe_insert_fluid = function(entity, fluid_dict)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
 if not (entity and entity.valid) then
   log(string.format("[safe_insert_fluid]: entity[]='%s' is not valid!", type(entity)))
@@ -111,6 +121,10 @@ end
 ---@param damage_info Damage
 ---@param amount number Amount of damage being applied to the entity
 util.safe_damage = function(entity, damage_info, amount)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
 if not (entity and entity.valid) then
   log(string.format("[safe_damage]: entity[]='%s' is not valid!", type(entity)))
@@ -131,6 +145,11 @@ end
 ---@param entity LuaEntity
 ---@param chance number
 util.safe_die = function(entity, chance)
+
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
 if not (entity and entity.valid) then
   log(string.format("[safe_die]: entity[]='%s' is not valid!", type(entity)))
@@ -170,6 +189,9 @@ end
 ---@param enemy_force LuaForce
 ---@param cease_fire boolean
 util.set_enemy_force_diplomacy = function(enemy_force, cease_fire)
+
+debug_utils = true
+
 if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
 if type(cease_fire) ~= "boolean" then
   error(string.format("cease_fire[]='%s' is not of expected type 'boolean'", type(cease_fire)))
@@ -223,6 +245,10 @@ end
 ---@param name string
 ---@param is_default boolean
 util.register_ruin_set = function(name, is_default)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
 if type(name) ~= "string" then
   error(string.format("name[]='%s' is not expected type 'string'", type(name)))
@@ -251,6 +277,10 @@ end
 ---@param ruin Ruin
 ---@return string
 util.get_ruin_name = function(ruin)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
 if type(ruin) ~= "table" then
   error(string.format("ruin[]='%s' is not of expected type 'table'", type(ruin)))
@@ -292,6 +322,10 @@ end
 ---@param value any Any value to be found in list
 ---@return found bool
 util.list_contains = function (list, value)
+
+debug_utils = true
+
+
 if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
 local found = false
 
@@ -318,6 +352,8 @@ util.deep_equal = function (a, b, visited)
 if a == b then return true end
 if type(a) ~= type(b) then return false end
 if type(a) ~= "table" then return a == b end
+
+debug_utils = true
 
 visited = visited or {}
 
@@ -359,6 +395,8 @@ end
 -- Check if table is a ruin
 local function is_ruin(t)
 
+  debug_utils = true
+
   if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil) then
     if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))) end
     return true
@@ -370,6 +408,8 @@ end
 
 -- Check if table is a size wrapper (collection of ruins)
 local function is_size_wrapper(t)
+
+  debug_utils = true
 
   if type(t) == "table" then 
 
@@ -391,6 +431,8 @@ end
 
 -- Check if table is a ruinset (collection of size wrappers)
 local function is_ruinset(t)
+
+  debug_utils = true
 
   if type(t) == "table" then 
     for _, k in pairs({"small","medium","large"}) do
@@ -444,6 +486,10 @@ end
 local function summarize_size_wrapper(t, key, opts)
   if not opts then error("[summarize_size_wrapper] called without an options structure") end
 
+  debug_utils = true
+
+
+
   local out = {}
   local count = #t
   local label = key or tostring(key) or '""'
@@ -465,6 +511,8 @@ end
 -- Dispatcher function
 local function summarize_ruin_collection(obj, opts)
   if not opts then error("[summarize_ruin_collection] called without an options structure") end
+
+  debug_utils = true
 
   if is_ruin(obj) then           -- just one ruin (normally displayed only if opts.verbose == true)
     return summarize_ruin(obj, opts)
@@ -569,6 +617,8 @@ util.dump_ruin_set = function(tbl, opts)
   local opts = opts or {}
   opts.indent_index = opts.indent_index or 0
   opts.verbose = opts.verbose or false
+
+  debug_utils = true
 
   if debug_utils then log(string.format("[dump_ruin_set] CALLED with (<serpent>, {indent_index=%s, verbose=%s}) - SERPENT=\n%s", 
     opts.indent_index, 
