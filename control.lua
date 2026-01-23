@@ -8,11 +8,11 @@ local global_setsnames_already_merged = {}
 
 
 ---@type boolean
--- debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
-debug_log = true
+debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
+
 ---@type boolean
--- debug_utils = settings.global[constants.ENABLE_DEBUG_UTILS_KEY].value
-debug_utils = true
+debug_utils = settings.global[constants.ENABLE_DEBUG_UTILS_KEY].value
+
 ---@type boolean
 debug_on_tick = settings.global[constants.ENABLE_DEBUG_ON_TICK_KEY].value
 
@@ -52,8 +52,6 @@ remote.add_interface("AbandonedRuins",
   ---@param size string
   ---@param half_size number
   add_ruin_size = function(size, half_size)
-
-    debug_log = true
 
 
     if debug_log then log(string.format("[add_ruin_size]: size[]='%s',half_size[]='%s' - CALLED!", type(size), type(half_size))) end
@@ -126,8 +124,7 @@ remote.add_interface("AbandonedRuins",
   ---@param ruin_sets table<string, Ruins[]>
   add_ruin_sets = function(name, ruin_sets)
 
-    debug_log = true
-
+    
 
     if debug_log then log(string.format("[add_ruin_sets]: name='%s' - CALLED!", name or 'nil')) end
     if debug_log then log(string.format("[add_ruin_sets]: ruinset=%s", utils.dump_ruin_set(ruin_sets))) end
@@ -266,8 +263,7 @@ remote.add_interface("AbandonedRuins",
   ---@return RuinSet
   get_ruin_set = function(name)
 
-    debug_log = true
-
+    
 
     if debug_log then log(string.format("[get_ruin_set]: name[]='%s' - CALLED!", type(name))) end
     if type(name) ~= "string" then
@@ -287,8 +283,7 @@ remote.add_interface("AbandonedRuins",
   ---@return RuinSet
   get_current_ruin_set = function()
 
-    debug_log = true
-
+    
     if debug_log then log(string.format("[get_current_ruin_set]: current-ruin-set='%s'", settings.global[constants.CURRENT_RUIN_SET_KEY].value)) end
     return ruinsets.get(settings.global[constants.CURRENT_RUIN_SET_KEY].value)
   end,

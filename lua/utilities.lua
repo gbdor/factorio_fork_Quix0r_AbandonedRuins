@@ -1,8 +1,6 @@
 local constants = require("constants")
 local core_utils = require("__core__/lualib/util")
 
-debug_utils = true
-
 local util = {}
 
 util.ruin_half_sizes =
@@ -51,7 +49,6 @@ end
 ---@return boolean @True if the haystack contains at least one of the needles from the table
 util.str_contains_any_from_table = function(haystack, needles)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
@@ -86,7 +83,6 @@ util.safe_insert = core_utils.insert_safe
 ---@param fluid_dict table<string, number> Dictionary of fluid names to amounts
 util.safe_insert_fluid = function(entity, fluid_dict)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
@@ -122,7 +118,6 @@ end
 ---@param amount number Amount of damage being applied to the entity
 util.safe_damage = function(entity, damage_info, amount)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
@@ -147,7 +142,6 @@ end
 util.safe_die = function(entity, chance)
 
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
@@ -190,7 +184,6 @@ end
 ---@param cease_fire boolean
 util.set_enemy_force_diplomacy = function(enemy_force, cease_fire)
 
-debug_utils = true
 
 if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
 if type(cease_fire) ~= "boolean" then
@@ -246,7 +239,6 @@ end
 ---@param is_default boolean
 util.register_ruin_set = function(name, is_default)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
@@ -278,7 +270,6 @@ end
 ---@return string
 util.get_ruin_name = function(ruin)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
@@ -323,7 +314,6 @@ end
 ---@return found bool
 util.list_contains = function (list, value)
 
-debug_utils = true
 
 
 if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
@@ -353,7 +343,7 @@ if a == b then return true end
 if type(a) ~= type(b) then return false end
 if type(a) ~= "table" then return a == b end
 
-debug_utils = true
+
 
 visited = visited or {}
 
@@ -395,8 +385,7 @@ end
 -- Check if table is a ruin
 local function is_ruin(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil) then
     if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))) end
     return true
@@ -409,8 +398,7 @@ end
 -- Check if table is a size wrapper (collection of ruins)
 local function is_size_wrapper(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" then 
 
     for k,v in pairs(t) do
@@ -432,8 +420,7 @@ end
 -- Check if table is a ruinset (collection of size wrappers)
 local function is_ruinset(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" then 
     for _, k in pairs({"small","medium","large"}) do
       if t[k] then 
@@ -462,7 +449,7 @@ local function summarize_ruin(e, indent_level, opts)
   if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
   if not opts then error("[summarize_ruin] called without an options structure") end
 
-  debug_utils = true
+  
 
   local parts = {}
 
@@ -504,7 +491,7 @@ local function summarize_size_wrapper(t, key, indent_level, opts)
   if not opts then error("[summarize_size_wrapper] called without options") end
 
   if debug_utils then log(string.format("[summarize_size_wrapper] ENTER key=%s indent=%s verbose=%s", tostring(key), tostring(indent_level), tostring(opts.verbose))) end
-  debug_utils = true
+  
   key = key or "wrapper"
 
   if not opts.verbose then
@@ -567,7 +554,7 @@ local function summarize_ruinset(obj, indent_level, opts)
   if not opts then error("[summarize_ruinset] called without options") end
 
   if debug_utils then log(string.format("[summarize_ruinset] ENTER indent=%s verbose=%s", tostring(indent_level), tostring(opts.verbose))) end
-  debug_utils = true
+  
 
   local out = {}
   local counts = {}
@@ -808,15 +795,15 @@ util.dump_ruin_set = function(tbl, opts)
   local indent_level = opts.indent_index or 0
 
 
-  debug_utils = true
+  
 
   local out = summarize_object(tbl, indent_level, callee_opts)
 
-  if debug_utils then log(string.format("[dump_ruin_set] (<serpent>, {indent_index=%s, verbose=%s}) RETURNING <DUMP>\n<SERPENT>=%s\n\n<DUMP>=\n%s\n", 
-    opts.indent_index, 
-    opts.verbose, 
-    serpent.block(tbl),
-    out)) end
+  -- if debug_utils then log(string.format("[dump_ruin_set] (<serpent>, {indent_index=%s, verbose=%s}) RETURNING <DUMP>\n<SERPENT>=%s\n\n<DUMP>=\n%s\n", 
+  --   opts.indent_index, 
+  --   opts.verbose, 
+  --   serpent.block(tbl),
+  --   out)) end
 
   return out
 end
