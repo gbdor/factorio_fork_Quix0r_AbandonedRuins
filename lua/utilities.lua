@@ -444,11 +444,13 @@ local function is_ruinset(t)
 
     if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))) end
     return false
-  end
 
-  if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
-  return false
+  else
+    if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
+    return false
+  end
 end
+
 
 
 
@@ -630,7 +632,9 @@ local function sanitize_table(t)
         end
     end
 
-    log(string.format("[sanitize_table]PROCESSED WITH %i issues", issues_found))
+    if issues_found > 0 then
+      log(string.format("[sanitize_table]PROCESSED WITH %i issues", issues_found))
+    end
     return copy
 end
 
@@ -643,12 +647,12 @@ local function summarize_foreign(obj, indent_level, opts)
   local out = {}
   local keypart = ""
 
+  -- -- if debug_utils then
+  --   obj = sanitize_table(obj)
+  -- -- end
 
-  -- if debug_utils then
 
-    obj = sanitize_table(obj)
-
-  -- end
+  if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
 
 
 
@@ -710,7 +714,7 @@ local function summarize_superset(obj, indent_level, opts)
 end
 
 local function summarize_object(obj, indent_level, opts)
-  if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s opts=<serpent>\n%s", type(obj), tostring(indent_level), serpent.block(opts))) end
+  if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s verbose=%s", type(obj), tostring(indent_level), opts.verbose)) end
   if indent_level == nil then error("[summarize_object] indent_level = nil") end
   if not opts then error("[summarize_object] called without options") end
 
@@ -718,18 +722,35 @@ local function summarize_object(obj, indent_level, opts)
 
   if is_ruin(obj) then
     result = summarize_ruin(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] RUIN PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   elseif is_size_wrapper(obj) then
     result = summarize_size_wrapper(obj, nil, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] SZ PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   elseif is_ruinset(obj) then
     result = summarize_ruinset(obj, indent_level, opts)
-    -- NEW CASE: table of ruinsets
-    local all_ruinsets = true
-    for _,v in pairs(obj) do
-      if not is_ruinset(v) then
-        all_ruinsets = false
-        break
-      end
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] RS PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
+
   elseif type(obj) == "table" then
+
+    -- local count = 0
+    -- for _ in pairs(obj) do
+    --   count = count+1
+    --   break
+    -- end
+
+    -- if count == 0 then
     if next(obj) then
       result = summarize_superset(obj, indent_level, opts)
       if result == nil then
@@ -741,6 +762,11 @@ local function summarize_object(obj, indent_level, opts)
     end
   else
     result = tostring(obj)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] TOSTRING PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   end
 
   if debug_utils then log(string.format("[summarize_object] RETURNING type=%s value='%s'", type(result), tostring(result) )) end
