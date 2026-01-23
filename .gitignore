@@ -47,3 +47,6 @@ luac.out
 .vscode
 .modportal
 .assets
+
+# Manually managed temp files
+currentbug*.txt

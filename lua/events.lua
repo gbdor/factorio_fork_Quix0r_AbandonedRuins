@@ -22,12 +22,11 @@ local function update_debug_log()
 end
 
 local function welcomeprint()
-
-  debug_log = true
   current_ruinset_name =     settings.global[constants.CURRENT_RUIN_SET_KEY].value
 
   if debug_log then 
     log(string.format("[welcomeprint] Current ruin set is %s (%s)", current_ruinset_name, utils.dump_ruin_set(ruinsets.get(current_ruinset_name))))
+    log(string.format("[welcomeprint] All known ruinsets (SERPENT): %s", serpent.block(ruinsets.all())))
     log(string.format("[welcomeprint] All known ruinsets: %s", utils.dump_ruin_set(ruinsets.all(), {verbose=true})))
   end
 

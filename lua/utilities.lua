@@ -22,6 +22,8 @@ util.debugprint = __DebugAdapter and __DebugAdapter.print or function() end
 
 -----------------------
 
+
+
 ---@param chunk_position ChunkPosition
 ---@return MapPosition
 util.get_center_of_chunk = function(chunk_position)
@@ -46,9 +48,12 @@ end
 ---@param needles table<string, boolean> The boolean should always be true, it is ignored.
 ---@return boolean @True if the haystack contains at least one of the needles from the table
 util.str_contains_any_from_table = function(haystack, needles)
-  if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
-  if type(haystack) ~= "string" then
-    error(string.format("haystack[]='%s' is not expected type 'string'", type(haystack)))
+
+
+
+if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
+if type(haystack) ~= "string" then
+  error(string.format("haystack[]='%s' is not expected type 'string'", type(haystack)))
 elseif type(needles) ~= "table" then
   error(string.format("needles[]='%s' is not expected type 'table'", type(needles)))
 end
@@ -77,9 +82,12 @@ util.safe_insert = core_utils.insert_safe
 ---@param entity LuaEntity
 ---@param fluid_dict table<string, number> Dictionary of fluid names to amounts
 util.safe_insert_fluid = function(entity, fluid_dict)
-  if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_insert_fluid]: entity[]='%s' is not valid!", type(entity)))
+
+
+
+if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_insert_fluid]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif not fluid_dict then
   log(string.format("[safe_insert_fluid']: fluid_dict[]='%s' is not valid!", type(fluid_dict)))
@@ -109,9 +117,12 @@ end
 ---@param damage_info Damage
 ---@param amount number Amount of damage being applied to the entity
 util.safe_damage = function(entity, damage_info, amount)
-  if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_damage]: entity[]='%s' is not valid!", type(entity)))
+
+
+
+if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_damage]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif type(amount) ~= "number" then
   error(string.format("amount[]='%s' is not expected type 'number'", type(amount)))
@@ -129,9 +140,13 @@ end
 ---@param entity LuaEntity
 ---@param chance number
 util.safe_die = function(entity, chance)
-  if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_die]: entity[]='%s' is not valid!", type(entity)))
+
+
+
+
+if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_die]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif type(chance) ~= "number" then
   error(string.format("chance[]='%s' is not expected type 'number'", type(chance)))
@@ -168,9 +183,11 @@ end
 ---@param enemy_force LuaForce
 ---@param cease_fire boolean
 util.set_enemy_force_diplomacy = function(enemy_force, cease_fire)
-  if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
-  if type(cease_fire) ~= "boolean" then
-    error(string.format("cease_fire[]='%s' is not of expected type 'boolean'", type(cease_fire)))
+
+
+if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
+if type(cease_fire) ~= "boolean" then
+  error(string.format("cease_fire[]='%s' is not of expected type 'boolean'", type(cease_fire)))
 end
 
 for _, force in pairs(game.forces) do
@@ -221,9 +238,12 @@ end
 ---@param name string
 ---@param is_default boolean
 util.register_ruin_set = function(name, is_default)
-  if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
-  if type(name) ~= "string" then
-    error(string.format("name[]='%s' is not expected type 'string'", type(name)))
+
+
+
+if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
+if type(name) ~= "string" then
+  error(string.format("name[]='%s' is not expected type 'string'", type(name)))
 elseif type(is_default) ~= "boolean" then
   error(string.format("is_default[]='%s' is not expected type 'boolean'", type(is_default)))
 end
@@ -249,9 +269,12 @@ end
 ---@param ruin Ruin
 ---@return string
 util.get_ruin_name = function(ruin)
-  if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
-  if type(ruin) ~= "table" then
-    error(string.format("ruin[]='%s' is not of expected type 'table'", type(ruin)))
+
+
+
+if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
+if type(ruin) ~= "table" then
+  error(string.format("ruin[]='%s' is not of expected type 'table'", type(ruin)))
 end
 
 local name = "unknown"
@@ -290,8 +313,11 @@ end
 ---@param value any Any value to be found in list
 ---@return found bool
 util.list_contains = function (list, value)
-  if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
-  local found = false
+
+
+
+-- if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
+local found = false
 
 for i=1, #list do
   if list[i] == value then
@@ -314,10 +340,12 @@ end
 ---@return equal bool
 util.deep_equal = function (a, b, visited)
 if a == b then return true end
-    if type(a) ~= type(b) then return false end
-    if type(a) ~= "table" then return a == b end
+if type(a) ~= type(b) then return false end
+if type(a) ~= "table" then return a == b end
 
-    visited = visited or {}
+
+
+visited = visited or {}
 
     -- cycle handling
     if visited[a] and visited[a] == b then
@@ -357,13 +385,12 @@ end
 -- Check if table is a ruin
 local function is_ruin(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil) then
-    if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))) end
+    -- if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))) end
     return true
   else
-    if debug_utils then log(string.format("[is_ruin] FALSE - Not a ruin : %s", type(t))) end
+    -- if debug_utils then log(string.format("[is_ruin] FALSE - Not a ruin : %s", type(t))) end
     return false
   end
 end
@@ -371,22 +398,21 @@ end
 -- Check if table is a size wrapper (collection of ruins)
 local function is_size_wrapper(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" then 
 
     for k,v in pairs(t) do
       if is_ruin(v) then 
-        if debug_utils then log(string.format("[is_size_wrapper] TRUE - '%s' is a size wrapper, it contains a ruin", t.name or type(t))) end
+        -- if debug_utils then log(string.format("[is_size_wrapper] TRUE - '%s' is a size wrapper, it contains a ruin", t.name or type(t))) end
         return true 
       end
     end
 
-    if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, it contains no ruin", t.name or type(t))) end
+    -- if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, it contains no ruin", t.name or type(t))) end
     return false
   end
 
-  if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, because not a table", type(t))) end
+  -- if debug_utils then log(string.format("[is_size_wrapper] FALSE - '%s' is not a size wrapper, because not a table", type(t))) end
   return false
 end
 
@@ -394,66 +420,84 @@ end
 -- Check if table is a ruinset (collection of size wrappers)
 local function is_ruinset(t)
 
-  debug_utils = true
-
+  
   if type(t) == "table" then 
     for _, k in pairs({"small","medium","large"}) do
       if t[k] then 
-        if debug_utils then log(string.format("[is_ruinset] TRUE - '%s' is a ruinset, because it contains a sizewrapper named small/medium/large", t.name or type(t))) end
+        -- if debug_utils then log(string.format("[is_ruinset] TRUE - '%s' is a ruinset, because it contains a sizewrapper named small/medium/large", t.name or type(t))) end
         return true 
       end
     end
 
-    if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))) end
+    -- if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because no suitable sizewrapper", t.name or type(t))) end
+    return false
+
+  else
+    -- if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
     return false
   end
-
-  if debug_utils then log(string.format("[is_ruinset] FALSE - '%s' is not a ruinset, because not a table", type(t))) end
-  return false
 end
 
 
 
 
--- pre delcaration. this allows call to that function even if implemented lower in the file
-local summarize_object = function(...) return nil end
 
+-- pre declaration. this allows call to that function even if implemented lower in the file
+local summarize_object = function(...) return nil end
 
 local function summarize_ruin(e, indent_level, opts)
   if indent_level == nil then error("[summarize_ruin] indent_level = '%s'", indent_level) end
   if not opts then error("[summarize_ruin] called without an options structure") end
 
-  debug_utils = true
+  
 
   local parts = {}
 
   if e.name then
     table.insert(parts, string.format("'%q'", e.name))
   end
-  if e.entities then table.insert(parts, count_list(e.entities) .. " entities") end
-  if e.tiles    then table.insert(parts, count_list(e.tiles) .. " tiles") end
-  if e.items    then table.insert(parts, count_list(e.items) .. " items") end
+  if e.entities     then table.insert(parts, count_list(e.entities) .. " entities") end
+  if e.tiles        then table.insert(parts, count_list(e.tiles) .. " tiles") end
+  if e.items        then table.insert(parts, count_list(e.items) .. " items") end
+  if e.decoratives  then table.insert(parts, count_list(e.decoratives) .. " decoratives") end
 
   -- -- append foreign elements using serpent.block (shallow)
   -- for k, v in pairs(e) do
-  --   if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" then
+  --   if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" and k ~= "decoratives" then
   --     table.insert(parts, string.format("%s=%s", k, serpent.block(v, {maxlevel=1, comment=false})))
   --   end
   -- end
 
+  local foreign_keys = {}
+  for k, _ in pairs(e) do
+    if k ~= "name" and k ~= "entities" and k ~= "tiles" and k ~= "items" and k ~= "decoratives" then
+      table.insert(foreign_keys, tostring(k))
+    end
+  end
+  if #foreign_keys > 0 then
+    table.insert(parts, "<" .. table.concat(foreign_keys, ", ") .. ">")
+  end
+
   local out = "{ " .. table.concat(parts, ", ") .. " }"
 
-  if debug_utils then log(string.format("[summarize_ruin] would return '%s' - SERPENT =\n%s", out, serpent.block(e))) end
+  -- if debug_utils then log(string.format("[summarize_ruin] would return '%s' - SERPENT =\n%s", out, serpent.block(e))) end
   return out
 end
+
+
 
 local function summarize_size_wrapper(t, key, indent_level, opts)
   if indent_level == nil then error("[summarize_size_wrapper] indent_level = nil") end
   if not opts then error("[summarize_size_wrapper] called without options") end
 
   if debug_utils then log(string.format("[summarize_size_wrapper] ENTER key=%s indent=%s verbose=%s", tostring(key), tostring(indent_level), tostring(opts.verbose))) end
-  debug_utils = true
+  
   key = key or "wrapper"
+
+  if not opts.verbose then
+    if debug_utils then log(string.format("[summarize_size_wrapper] verbose=false, returning empty display for size wrapper")) end
+    return ""
+  end
 
   -- Separate named vs anonymous entries internally
   local named_entries = {}
@@ -474,7 +518,6 @@ local function summarize_size_wrapper(t, key, indent_level, opts)
     for k,v in pairs(named_entries) do
       local count = #v
       if debug_utils then log(string.format("[summarize_size_wrapper]: named entry key=%s type(v)=%s #v=%d", k, type(v), #v)) end
-
       table.insert(out, string.format("%s%s[%d] = {", indent(indent_level), k, count))
       for i, ruin in ipairs(v) do
         local my_indent = indent(indent_level + 1)
@@ -497,25 +540,9 @@ local function summarize_size_wrapper(t, key, indent_level, opts)
       end
       table.insert(out, indent(indent_level) .. "}")
     end
-
   else
-    -- Non-verbose compact summary
-    local ruin_count = 0
-    for _, v in pairs(t) do
-      if type(v) == "table" and is_ruin(v) then
-        ruin_count = ruin_count + 1
-      end
-    end
-
-    local foreign_keys = {}
-    for k,v in pairs(t) do
-      if type(k) ~= "number" and not is_ruin(v) then
-        table.insert(foreign_keys, k)
-      end
-    end
-
-    local foreign_str = (#foreign_keys > 0) and " <" .. table.concat(foreign_keys, ",") .. ">" or ""
-    table.insert(out, string.format("{ %d ruins%s }", ruin_count, foreign_str))
+    -- Non-verbose: nothing displayed under ruins
+    return ""
   end
 
   if debug_utils then log(string.format("[summarize_size_wrapper] RETURNING lines=%d", #out)) end
@@ -527,7 +554,8 @@ local function summarize_ruinset(obj, indent_level, opts)
   if not opts then error("[summarize_ruinset] called without options") end
 
   if debug_utils then log(string.format("[summarize_ruinset] ENTER indent=%s verbose=%s", tostring(indent_level), tostring(opts.verbose))) end
-  debug_utils = true
+  
+
   local out = {}
   local counts = {}
   local anon_count = 0
@@ -537,18 +565,17 @@ local function summarize_ruinset(obj, indent_level, opts)
     if type(k) == "number" then
       anon_count = anon_count + 1
     elseif type(v) == "table" then
-      table.insert(counts, string.format("%s=%d", k, #v))
+      counts[#counts + 1] = string.format("%s=%d", k, #v)
     end
   end
   if anon_count > 0 then
-    table.insert(counts, string.format("anonymous=%d", anon_count))
+    counts[#counts + 1] = string.format("anonymous=%d", anon_count)
   end
 
-  -- Always print heading
+  -- Always display summary line
   table.insert(out, indent(indent_level) .. "-- #" .. table.concat(counts, ", "))
 
   if opts.verbose then
-    -- Print each wrapper using dispatcher
     table.insert(out, indent(indent_level) .. "{")
     for k,v in pairs(obj) do
       if type(v) == "table" then
@@ -558,24 +585,79 @@ local function summarize_ruinset(obj, indent_level, opts)
     table.insert(out, indent(indent_level) .. "}")
   end
 
-  if debug_utils then log(string.format("[summarize_ruinset] RETURNING lines=%d", #out)) end
+  -- if debug_utils then log(string.format("[summarize_ruinset] RETURNING lines=%d", #out)) end
   return table.concat(out, "\n")
 end
+
+
+--[[
+-- local function sanitize_table(t)
+--     local copy = {}
+--     local issues_found = 0
+
+--     for k,v in pairs(t) do
+
+--         if type(k) ~= "string" and type(k) ~= "number" then
+--             log(string.format("[sanitize_table]WARN: key issue #%i in table -\nPROBLEM (k<%s> => v<%s>) is ('%s' => '%s')", issues_found, type(k), type(v), serpent.block(k), serpent.block(v)))
+--             log(string.format("[sanitize_table]WARN: COPY so far is ", serpent.block(copy)))
+--             log(string.format("[sanitize_table]WARN: FULL data is ", serpent.block(t)))
+--             issues_found = issues_found+1
+--         end
+
+--         if type(v) == "table" then
+--             copy[k] = sanitize_table(v)
+--         elseif type(v) == "function" or type(v) == "thread" or type(v) == "userdata" then
+--             log(string.format("[sanitize_table]WARN: value issue #i in table -\nPROBLEM (k<%s> => v<%s>) is ('%s' => '%s')", issues_found, type(k), type(v), serpent.block(k), serpent.block(v)))
+--             log(string.format("[sanitize_table]WARN: COPY so far is ", serpent.block(copy)))
+--             log(string.format("[sanitize_table]WARN: FULL data is ", serpent.block(t)))
+--             issues_found = issues_found+1
+
+--             log(string.format("[sanitize_table]WARN: Going on anyway "))
+--             copy[k] = v
+--         else
+--             copy[k] = v
+--         end
+--     end
+
+--     if issues_found > 0 then
+--       log(string.format("[sanitize_table]PROCESSED WITH %i issues", issues_found))
+--     end
+--     return copy
+-- end
+--]]
+
+
 
 local function summarize_foreign(obj, indent_level, opts)
   if indent_level == nil then error("[summarize_foreign] indent_level = nil") end
   if not opts then error("[summarize_foreign] called without options") end
-
-  if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
-  debug_utils = true
   local out = {}
   local keypart = ""
+
+  -- -- if debug_utils then
+  --   obj = sanitize_table(obj)
+  -- -- end
+
+
+  -- if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
+
+
 
   table.insert(out, indent(indent_level) .. "{")
 
   for k,v in pairs(obj) do
     keypart = (type(k) == "string") and k .. " = " or ""
-    table.insert(out, indent(indent_level+1) .. keypart .. summarize_object(v, indent_level+1, opts) .. ",")
+    local my_indent = indent(indent_level+1)
+
+    -- if debug_utils then log(string.format("[summarize_foreign] will call summarize_object from %s", serpent.block(v))) end
+    local my_summary = summarize_object(v, indent_level+1, opts)
+
+    if my_summary == nil then
+      -- if debug_utils then log(string.format("[summarize_foreign]WARN:  summarize_object returned nil from %s", serpent.block(v))) end
+      my_summary = "<nil>"
+    end
+    -- if debug_utils then log(string.format("[summarize_foreign] will cat '%s', '%s', '%s'", tostring(my_indent), tostring(keypart), tostring(my_summary))) end
+    table.insert(out, my_indent .. keypart .. my_summary .. ",")
   end
 
   if #out > 1 then
@@ -587,23 +669,97 @@ local function summarize_foreign(obj, indent_level, opts)
   return table.concat(out, "\n")
 end
 
+local function summarize_superset(obj, indent_level, opts)
+
+  local all_ruinsets = true
+
+  for _,v in pairs(obj) do
+    if not is_ruinset(v) then
+      all_ruinsets = false
+      break
+    end
+  end
+
+  if all_ruinsets then
+    if debug_utils then log(string.format("[summarize_superset] TABLE OF RUINSETS detected, using superset-style summarization")) end
+    result = summarize_foreign(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_superset] TABLE OF RUINSETS returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
+  else
+    if debug_utils then log(string.format("[summarize_object] MIXED TABLE detected, using FOREIGN summarization")) end
+    result = summarize_foreign(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] MIXED TABLE/FOREIGN returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+  end
+
+  return result
+end
+
+
 local function summarize_object(obj, indent_level, opts)
-  if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s opts=<serpent>\n%s", type(obj), tostring(indent_level), serpent.block(opts))) end
+  if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s verbose=%s", type(obj), tostring(indent_level), opts.verbose)) end
   if indent_level == nil then error("[summarize_object] indent_level = nil") end
   if not opts then error("[summarize_object] called without options") end
+
+  
+
+  if debug_utils then log(string.format("[summarize_object] ENTER (%s, %i, verbose=%s) - INPUT IS ", 
+    type(obj), indent_level, opts.verbose, serpent.block(obj))) end
 
   local result
 
   if is_ruin(obj) then
     result = summarize_ruin(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] RUIN PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   elseif is_size_wrapper(obj) then
     result = summarize_size_wrapper(obj, nil, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] SZ PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   elseif is_ruinset(obj) then
     result = summarize_ruinset(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] RS PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
+
   elseif type(obj) == "table" then
-    result = summarize_foreign(obj, indent_level, opts)
+
+    -- local count = 0
+    -- for _ in pairs(obj) do
+    --   count = count+1
+    --   break
+    -- end
+
+    -- if count == 0 then
+    if next(obj) then
+      result = summarize_superset(obj, indent_level, opts)
+      if result == nil then
+        if debug_utils then log(string.format("[summarize_object] RS PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      end
+    else
+      result = "{}"
+      if debug_utils then log(string.format("[summarize_object] EMPTY TABLE . Will return static '{}'")) end
+    end
   else
     result = tostring(obj)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] TOSTRING PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
   end
 
   if debug_utils then log(string.format("[summarize_object] RETURNING type=%s value='%s'", type(result), tostring(result) )) end
@@ -620,7 +776,7 @@ end
 Builds a printable string summing up a ruins table content
 Unified Ruin/Size-wrapper/Ruinset/Collection formatter
 Rules:
-- ruins: contain at least one of entities, tiles, items
+- ruins: contain at least one of entities, tiles, items, decoratives
 - size wrappers: collection of ruins, keyed or anonymous
 - ruinsets: collection of size wrappers, at least one small/medium/large
 - collections of ruinsets: printed as lists/dicts
@@ -639,7 +795,7 @@ util.dump_ruin_set = function(tbl, opts)
   local indent_level = opts.indent_index or 0
 
 
-  debug_utils = true
+  
 
   local out = summarize_object(tbl, indent_level, callee_opts)
 
