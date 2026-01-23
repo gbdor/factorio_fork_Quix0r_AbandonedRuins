@@ -713,10 +713,16 @@ local function summarize_superset(obj, indent_level, opts)
   return result
 end
 
+
 local function summarize_object(obj, indent_level, opts)
   if debug_utils then log(string.format("[summarize_object] ENTER obj_type=%s indent=%s verbose=%s", type(obj), tostring(indent_level), opts.verbose)) end
   if indent_level == nil then error("[summarize_object] indent_level = nil") end
   if not opts then error("[summarize_object] called without options") end
+
+  
+
+  if debug_utils then log(string.format("[summarize_object] ENTER (%s, %i, verbose=%s) - INPUT IS ", 
+    type(obj), indent_level, opts.verbose, serpent.block(obj))) end
 
   local result
 
