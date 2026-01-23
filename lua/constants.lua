@@ -30,7 +30,7 @@ local constants = {
 
   --- Global ruinset name (superset of all known ruins)
   ---@type string
-  GLOBAL_RUINSET_NAME = "All-included",
+  GLOBAL_RUINSET_NAME = "All_included",
 
 }
 
