@@ -562,9 +562,54 @@ local function summarize_ruinset(obj, indent_level, opts)
   return table.concat(out, "\n")
 end
 
+
+local function sanitize_table(t)
+    local copy = {}
+    local issues_found = 0
+
+    for k,v in pairs(t) do
+
+        if type(k) ~= "string" and type(k) ~= "number" then
+            log(string.format("[sanitize_table]WARN: key issue #%i in table -\nPROBLEM (k<%s> => v<%s>) is ('%s' => '%s')", issues_found, type(k), type(v), serpent.block(k), serpent.block(v)))
+            log(string.format("[sanitize_table]WARN: COPY so far is ", serpent.block(copy)))
+            log(string.format("[sanitize_table]WARN: FULL data is ", serpent.block(t)))
+            issues_found = issues_found+1
+        end
+
+        if type(v) == "table" then
+            copy[k] = sanitize_table(v)
+        elseif type(v) == "function" or type(v) == "thread" or type(v) == "userdata" then
+            log(string.format("[sanitize_table]WARN: value issue #i in table -\nPROBLEM (k<%s> => v<%s>) is ('%s' => '%s')", issues_found, type(k), type(v), serpent.block(k), serpent.block(v)))
+            log(string.format("[sanitize_table]WARN: COPY so far is ", serpent.block(copy)))
+            log(string.format("[sanitize_table]WARN: FULL data is ", serpent.block(t)))
+            issues_found = issues_found+1
+
+            log(string.format("[sanitize_table]WARN: Going on anyway "))
+            copy[k] = v
+        else
+            copy[k] = v
+        end
+    end
+
+    log(string.format("[sanitize_table]PROCESSED WITH %i issues", issues_found))
+    return copy
+end
+
+
+
+
 local function summarize_foreign(obj, indent_level, opts)
   if indent_level == nil then error("[summarize_foreign] indent_level = nil") end
   if not opts then error("[summarize_foreign] called without options") end
+
+
+  -- if debug_utils then
+
+    obj = sanitize_table(obj)
+
+  -- end
+
+
 
   if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
   debug_utils = true
@@ -575,7 +620,10 @@ local function summarize_foreign(obj, indent_level, opts)
 
   for k,v in pairs(obj) do
     keypart = (type(k) == "string") and k .. " = " or ""
-    table.insert(out, indent(indent_level+1) .. keypart .. summarize_object(v, indent_level+1, opts) .. ",")
+    local my_indent = indent(indent_level+1)
+    local my_summary = summarize_object(v, indent_level+1, opts)
+    if debug_utils then log(string.format("[summarize_foreign] will cat '%s', '%s', '%s'", tostring(my_indent), tostring(keypart), tostring(my_summary))) end
+    table.insert(out, my_indent .. keypart .. my_summary .. ",")
   end
 
   if #out > 1 then
