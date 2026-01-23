@@ -11,7 +11,8 @@ local global_setsnames_already_merged = {}
 -- debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
 debug_log = true
 ---@type boolean
-debug_utils = settings.global[constants.ENABLE_DEBUG_UTILS_KEY].value
+-- debug_utils = settings.global[constants.ENABLE_DEBUG_UTILS_KEY].value
+debug_utils = true
 ---@type boolean
 debug_on_tick = settings.global[constants.ENABLE_DEBUG_ON_TICK_KEY].value
 
@@ -51,6 +52,10 @@ remote.add_interface("AbandonedRuins",
   ---@param size string
   ---@param half_size number
   add_ruin_size = function(size, half_size)
+
+    debug_log = true
+
+
     if debug_log then log(string.format("[add_ruin_size]: size[]='%s',half_size[]='%s' - CALLED!", type(size), type(half_size))) end
     if type(size) ~= "string" then
       error(string.format("size[]='%s' is not expected type 'string'", type(size)))
@@ -120,6 +125,10 @@ remote.add_interface("AbandonedRuins",
   ---@param name string
   ---@param ruin_sets table<string, Ruins[]>
   add_ruin_sets = function(name, ruin_sets)
+
+    debug_log = true
+
+
     if debug_log then log(string.format("[add_ruin_sets]: name='%s' - CALLED!", name or 'nil')) end
     if debug_log then log(string.format("[add_ruin_sets]: ruinset=%s", utils.dump_ruin_set(ruin_sets))) end
 
@@ -149,6 +158,9 @@ remote.add_interface("AbandonedRuins",
 
     local function validate_ruinset(rs, name)
       if type(rs) ~= "table" then return false end
+      if type(name) ~= "string" then error("[validate_ruinset] expecting name as string, got %s", type(name)) end
+
+      if debug_log then log(string.format("[validate_ruinset]: Ruinset name='%s' with contents = %s", tostring(name), utils.dump_ruin_set(rs))) end
 
       local has_any = false
       for size, list in pairs(rs) do
@@ -253,6 +265,10 @@ remote.add_interface("AbandonedRuins",
   ---@param name string
   ---@return RuinSet
   get_ruin_set = function(name)
+
+    debug_log = true
+
+
     if debug_log then log(string.format("[get_ruin_set]: name[]='%s' - CALLED!", type(name))) end
     if type(name) ~= "string" then
       error(string.format("name[]='%s' is not expected type 'string'", type(name)))
@@ -270,6 +286,9 @@ remote.add_interface("AbandonedRuins",
   -- Returns a table with: {<size> = {<array of ruins>}, <size-n> = {<array of ruins>}}}
   ---@return RuinSet
   get_current_ruin_set = function()
+
+    debug_log = true
+
     if debug_log then log(string.format("[get_current_ruin_set]: current-ruin-set='%s'", settings.global[constants.CURRENT_RUIN_SET_KEY].value)) end
     return ruinsets.get(settings.global[constants.CURRENT_RUIN_SET_KEY].value)
   end,

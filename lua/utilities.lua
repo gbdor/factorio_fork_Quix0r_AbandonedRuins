@@ -1,6 +1,8 @@
 local constants = require("constants")
 local core_utils = require("__core__/lualib/util")
 
+debug_utils = true
+
 local util = {}
 
 util.ruin_half_sizes =
@@ -21,6 +23,8 @@ util.debugprint = __DebugAdapter and __DebugAdapter.print or function() end
 
 
 -----------------------
+
+
 
 ---@param chunk_position ChunkPosition
 ---@return MapPosition
@@ -46,9 +50,13 @@ end
 ---@param needles table<string, boolean> The boolean should always be true, it is ignored.
 ---@return boolean @True if the haystack contains at least one of the needles from the table
 util.str_contains_any_from_table = function(haystack, needles)
-  if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
-  if type(haystack) ~= "string" then
-    error(string.format("haystack[]='%s' is not expected type 'string'", type(haystack)))
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[str_contains_any_from_table]: haystack='%s',needles[]='%s' - CALLED!", haystack, type(needles))) end
+if type(haystack) ~= "string" then
+  error(string.format("haystack[]='%s' is not expected type 'string'", type(haystack)))
 elseif type(needles) ~= "table" then
   error(string.format("needles[]='%s' is not expected type 'table'", type(needles)))
 end
@@ -77,9 +85,13 @@ util.safe_insert = core_utils.insert_safe
 ---@param entity LuaEntity
 ---@param fluid_dict table<string, number> Dictionary of fluid names to amounts
 util.safe_insert_fluid = function(entity, fluid_dict)
-  if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_insert_fluid]: entity[]='%s' is not valid!", type(entity)))
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[safe_insert_fluid]: entity[]='%s',fluid_dict[]='%s' - CALLED!", type(entity), type(fluid_dict))) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_insert_fluid]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif not fluid_dict then
   log(string.format("[safe_insert_fluid']: fluid_dict[]='%s' is not valid!", type(fluid_dict)))
@@ -109,9 +121,13 @@ end
 ---@param damage_info Damage
 ---@param amount number Amount of damage being applied to the entity
 util.safe_damage = function(entity, damage_info, amount)
-  if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_damage]: entity[]='%s' is not valid!", type(entity)))
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[safe_damage]: entity[]='%s',damage_info[]='%s',amount=%d' - CALLED!", type(entity), type(damage_info), amount)) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_damage]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif type(amount) ~= "number" then
   error(string.format("amount[]='%s' is not expected type 'number'", type(amount)))
@@ -129,9 +145,14 @@ end
 ---@param entity LuaEntity
 ---@param chance number
 util.safe_die = function(entity, chance)
-  if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
-  if not (entity and entity.valid) then
-    log(string.format("[safe_die]: entity[]='%s' is not valid!", type(entity)))
+
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[safe_die]: entity[]='%s',chance=%d - CALLED!", type(entity), chance)) end
+if not (entity and entity.valid) then
+  log(string.format("[safe_die]: entity[]='%s' is not valid!", type(entity)))
   return
 elseif type(chance) ~= "number" then
   error(string.format("chance[]='%s' is not expected type 'number'", type(chance)))
@@ -168,9 +189,12 @@ end
 ---@param enemy_force LuaForce
 ---@param cease_fire boolean
 util.set_enemy_force_diplomacy = function(enemy_force, cease_fire)
-  if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
-  if type(cease_fire) ~= "boolean" then
-    error(string.format("cease_fire[]='%s' is not of expected type 'boolean'", type(cease_fire)))
+
+debug_utils = true
+
+if debug_utils then log(string.format("[set_enemy_force_diplomacy]: enemy_force[]='%s',cease_fire='%s'", type(enemy_force), cease_fire)) end
+if type(cease_fire) ~= "boolean" then
+  error(string.format("cease_fire[]='%s' is not of expected type 'boolean'", type(cease_fire)))
 end
 
 for _, force in pairs(game.forces) do
@@ -221,9 +245,13 @@ end
 ---@param name string
 ---@param is_default boolean
 util.register_ruin_set = function(name, is_default)
-  if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
-  if type(name) ~= "string" then
-    error(string.format("name[]='%s' is not expected type 'string'", type(name)))
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[register_ruin_set]: name='%s',is_default='%s' - CALLED!", name, is_default)) end
+if type(name) ~= "string" then
+  error(string.format("name[]='%s' is not expected type 'string'", type(name)))
 elseif type(is_default) ~= "boolean" then
   error(string.format("is_default[]='%s' is not expected type 'boolean'", type(is_default)))
 end
@@ -249,9 +277,13 @@ end
 ---@param ruin Ruin
 ---@return string
 util.get_ruin_name = function(ruin)
-  if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
-  if type(ruin) ~= "table" then
-    error(string.format("ruin[]='%s' is not of expected type 'table'", type(ruin)))
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[get_ruin_name]: ruin[]='%s' - CALLED!", type(ruin))) end
+if type(ruin) ~= "table" then
+  error(string.format("ruin[]='%s' is not of expected type 'table'", type(ruin)))
 end
 
 local name = "unknown"
@@ -290,8 +322,12 @@ end
 ---@param value any Any value to be found in list
 ---@return found bool
 util.list_contains = function (list, value)
-  if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
-  local found = false
+
+debug_utils = true
+
+
+if debug_utils then log(string.format("[list_contains]: list[]='%s',value[]='%s' - CALLED!", type(list), type(value))) end
+local found = false
 
 for i=1, #list do
   if list[i] == value then
@@ -314,10 +350,12 @@ end
 ---@return equal bool
 util.deep_equal = function (a, b, visited)
 if a == b then return true end
-    if type(a) ~= type(b) then return false end
-    if type(a) ~= "table" then return a == b end
+if type(a) ~= type(b) then return false end
+if type(a) ~= "table" then return a == b end
 
-    visited = visited or {}
+debug_utils = true
+
+visited = visited or {}
 
     -- cycle handling
     if visited[a] and visited[a] == b then
