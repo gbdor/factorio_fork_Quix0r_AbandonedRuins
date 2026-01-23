@@ -397,8 +397,8 @@ local function is_ruin(t)
 
   debug_utils = true
 
-  if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil or t.decoratives ~= nil) then
-    if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities/tiles/items/decoratives ", t.name or type(t))) end
+  if type(t) == "table" and (t.entities ~= nil or t.tiles ~= nil or t.items ~= nil) then
+    if debug_utils then log(string.format("[is_ruin] TRUE - '%s' is a ruin : found entities or tiles or items ", t.name or type(t))) end
     return true
   else
     if debug_utils then log(string.format("[is_ruin] FALSE - Not a ruin : %s", type(t))) end
