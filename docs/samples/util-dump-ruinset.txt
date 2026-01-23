@@ -1,0 +1,470 @@
+SPECIFICATIONS
+
+when encountering entities, tiles, items and decoratives, parsing shall not go deeper
+ruins with same name are not treated in a special way
+order is irrelevant, grouping entries is relevant
+
+summarize_ruins shall print ruins
+  any other input is error
+  one ruin is always printed on one line
+  entities, tiles, items and decoratives shall be counted when present
+  all other sub elements if present shall be listed as <elementA, elementB>
+    regardless of the number of occurrences
+    parsing shall not go deeper
+  verbose argument is ignored: if it is called, ruin is printed as a constant format
+
+summarize_size_wrapper shall print collection of ruins
+  if verbose=false, ruins are not displayed, terefore it always returns empty string
+  if verbose = true, it displays as a collection (array, dictionary or mixed) of ruins
+
+summarize_ruinset shall print ruinsets
+  ruinsets are   a collection (array, dictionary or mixed) of ruinsets, wit at least one having a key "small", "large" or "medium"
+  if verbose = true, it displays as a collection (array, dictionary or mixed) of size wrappers, prefixed with summary
+  if verbose=false, ruins are not displayed, terefore it always returns empty only summary
+  summary is a comment-like line listing the amount of ruins for each size
+    any key inside a ruinset is a size
+      often they have a key named "small", "large" or "medium", but other keys or anonymous elements are legal
+      multiple size wrappers with no key or key tht is not a string are anonymous
+        anonymous size wrappers are counted together
+
+summarize super_ruinset displays a collection of ruinsets
+  keys         
+
+
+----------------
+Case: ruin
+----------------
+INPUT
+{
+  decoratives = {
+    {
+      "green-hairy-grass",
+      {
+        x = -15,
+        y = -16
+      },
+      6
+    },
+    {
+      "green-hairy-grass",
+      {
+        x = -15,
+        y = -15
+      },
+      4
+    },
+    {
+      "brown-asterisk-mini",
+      {
+        x = 16,
+        y = 7
+      },
+      3
+    }
+  },
+  entities = {
+    {
+      "tree-08",
+      {
+        x = -10.75,
+        y = -15.57
+      },
+      {}
+    },
+    {
+      "tree-05",
+      {
+        x = -7.0300000000000002,
+        y = -12.01
+      },
+      {}
+    },
+    {
+      "tree-08",
+      {
+        x = 10.5,
+        y = 12.83
+      },
+      {}
+    }
+  },
+  name = "river1",
+  tiles = {
+    {
+      "grass-2",
+      {
+        x = -16,
+        y = -16
+      }
+    },
+    {
+      "grass-2",
+      {
+        x = 15,
+        y = 15
+      }
+    }
+  }
+}
+
+
+OUTPUT
+{ "river1" => 3 entities, 2 tiles, 3 decoratives }
+
+
+----------------
+Case: size wrapper
+----------------
+INPUT
+{
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -15.5
+          },
+          {}
+        },
+        {
+          "stone-wall",
+          {
+            x = 14.5,
+            y = 15.5
+          },
+          {}
+        }
+      },
+      name = "destroyedEnemyFort"
+    },
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -14.5
+          },
+          {}
+        },
+      },
+      no_spawning = {
+        fulgora = true,
+        vulcanus = true
+      },
+      tiles = {
+        {
+          "water",
+          {
+            x = -4,
+            y = -2
+          }
+        },
+        {
+          "water",
+          {
+            x = 5,
+            y = -3
+          }
+        }
+      }
+    }
+  },
+}
+
+
+OUTPUT, when verbose=false (comment-like syntax is correct: '--' is part of expected output)
+{}
+
+OUTPUT, when verbose=false (comment-like syntax is correct: '--' is part of expected output)
+{
+    { "destroyedEnemyFort" => 2 entities },
+    { 1 entities, 2 tiles, <no_spawning> }
+}
+
+
+----------------
+Case: ruinset
+----------------
+INPUT
+{
+  small = {
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -15.5
+          },
+          {}
+        },
+        {
+          "stone-wall",
+          {
+            x = 14.5,
+            y = 15.5
+          },
+          {}
+        }
+      },
+      name = "destroyedEnemyFort"
+    },
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -14.5
+          },
+          {}
+        },
+      },
+      no_spawning = {
+        fulgora = true,
+        vulcanus = true
+      },
+      tiles = {
+        {
+          "water",
+          {
+            x = -4,
+            y = -2
+          }
+        },
+        {
+          "water",
+          {
+            x = 5,
+            y = -3
+          }
+        }
+      }
+    }
+  },
+  medium = {
+    {
+      entities = {
+        {
+          "assembling-machine-1",
+          {
+            x = -2.5,
+            y = -5.5
+          },
+          {
+            dead = 0.3,
+            dmg = {
+              dmg = {
+                max = 100,
+                min = 0,
+                type = "random"
+              }
+            }
+          }
+        },
+        {
+          "transport-belt",
+          {
+            x = 1.5,
+            y = -6.5
+          },
+          {
+            dead = 0.3,
+            dir = "east",
+            dmg = {
+              dmg = {
+                max = 100,
+                min = 0,
+                type = "random"
+              }
+            }
+          }
+        },
+        {
+          "transport-belt",
+          {
+            x = 2.5,
+            y = 6.5
+          },
+          {
+            dead = 0.3,
+            dir = "south",
+            dmg = {
+              dmg = {
+                max = 100,
+                min = 0,
+                type = "random"
+              }
+            }
+          }
+        }
+      },
+      name = "assemblingLine"
+    },
+  },
+  {
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -15.5
+          },
+          {}
+        },
+        {
+          "stone-wall",
+          {
+            x = 14.5,
+            y = 15.5
+          },
+          {}
+        }
+      },
+      name = "destroyedEnemyFort"
+    },
+  },
+  {
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -14.5
+          },
+          {}
+        },
+      },
+      no_spawning = {
+        fulgora = true,
+        vulcanus = true
+      },
+      tiles = {
+        {
+          "water",
+          {
+            x = 5,
+            y = -3
+          }
+        }
+      }
+    }
+  },  
+  44 = {
+    {
+      entities = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -15.5
+          },
+          {}
+        },
+      },
+      name = "samename"
+    },
+    {
+      items = {
+        {
+          "stone-wall",
+          {
+            x = -14.5,
+            y = -15.5
+          },
+          {}
+        },
+      },
+      name = "samename"
+    },
+  },  
+}
+
+
+OUTPUT, when verbose=false (comment-like syntax is correct: '--' is part of expected output)
+--#small=2, medium=1, anonymous=4
+
+OUTPUT, when verbose=false (comment-like syntax is correct: '--' is part of expected output)
+--#small=2, medium=1, anonymous=4
+{
+  small = {
+    { "destroyedEnemyFort" => 2 entities },
+    { 1 entities, 2 tiles, <no_spawning> }
+  },
+  medium = {
+    { "assemblingLine" => 3 entities },
+  },
+  anonymous = {
+    { "destroyedEnemyFort" => 2 entities },
+    { 1 entities, 1 tiles, <no_spawning> }
+    { "samename" => 1 entities },
+    { "samename" => 1 items },
+  }
+}
+
+
+----------------
+Case: super ruinset
+----------------
+INPUT
+{
+  ruinset_A = {
+    <a valid ruinset>
+  },
+  2 = {
+    <a valid ruinset>
+  },
+  {
+    <a valid ruinset>
+  }
+}
+
+
+
+
+
+OUTPUT, when verbose=true 
+{
+  ruinset_A = -- small=4
+  {
+    small = {
+      <4 ruin entries>
+    }
+  },
+
+  2 = -- large=2, small=17
+  {
+    small = {
+      <17 ruin entries>
+    },
+    large = {
+      <2 ruin entries>
+    },    
+  },
+
+  -- medium=12, foo=55, 1 anonymous
+  {
+    medium = {
+      <12 ruin entries>
+    },
+    foo = {
+      <55 ruin entries>
+    },   
+    anonymous =  {
+      <1 ruin entries>
+    }
+  }
+}
+
+
+
+OUTPUT, when verbose=false 
+{
+  ruinset_A = -- small=4
+  2 = -- large=2, small=17
+  -- medium=12, foo=55, 1 anonymous
+}
