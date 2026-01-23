@@ -640,6 +640,8 @@ end
 local function summarize_foreign(obj, indent_level, opts)
   if indent_level == nil then error("[summarize_foreign] indent_level = nil") end
   if not opts then error("[summarize_foreign] called without options") end
+  local out = {}
+  local keypart = ""
 
 
   -- if debug_utils then
@@ -650,17 +652,19 @@ local function summarize_foreign(obj, indent_level, opts)
 
 
 
-  if debug_utils then log(string.format("[summarize_foreign] ENTER obj_type=%s indent=%s - SERPENT=%s", type(obj), tostring(indent_level), serpent.block(obj))) end
-  debug_utils = true
-  local out = {}
-  local keypart = ""
-
   table.insert(out, indent(indent_level) .. "{")
 
   for k,v in pairs(obj) do
     keypart = (type(k) == "string") and k .. " = " or ""
     local my_indent = indent(indent_level+1)
+
+    if debug_utils then log(string.format("[summarize_foreign] will call summarize_object from %s", serpent.block(v))) end
     local my_summary = summarize_object(v, indent_level+1, opts)
+
+    if my_summary == nil then
+      if debug_utils then log(string.format("[summarize_foreign]WARN:  summarize_object returned nil from %s", serpent.block(v))) end
+      my_summary = "<nil>"
+    end
     if debug_utils then log(string.format("[summarize_foreign] will cat '%s', '%s', '%s'", tostring(my_indent), tostring(keypart), tostring(my_summary))) end
     table.insert(out, my_indent .. keypart .. my_summary .. ",")
   end
@@ -672,6 +676,37 @@ local function summarize_foreign(obj, indent_level, opts)
   table.insert(out, indent(indent_level) .. "}")
   if debug_utils then log(string.format("[summarize_foreign] RETURNING lines=%d\n%s", #out, table.concat(out, "\n") )) end
   return table.concat(out, "\n")
+end
+
+local function summarize_superset(obj, indent_level, opts)
+
+  local all_ruinsets = true
+
+  for _,v in pairs(obj) do
+    if not is_ruinset(v) then
+      all_ruinsets = false
+      break
+    end
+  end
+
+  if all_ruinsets then
+    if debug_utils then log(string.format("[summarize_superset] TABLE OF RUINSETS detected, using superset-style summarization")) end
+    result = summarize_foreign(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_superset] TABLE OF RUINSETS returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+
+  else
+    if debug_utils then log(string.format("[summarize_object] MIXED TABLE detected, using FOREIGN summarization")) end
+    result = summarize_foreign(obj, indent_level, opts)
+    if result == nil then
+      if debug_utils then log(string.format("[summarize_object] MIXED TABLE/FOREIGN returns nil? INPUT was %s", serpent.block(obj))) end
+      result = "<nil>"
+    end
+  end
+
+  return result
 end
 
 local function summarize_object(obj, indent_level, opts)
@@ -687,7 +722,6 @@ local function summarize_object(obj, indent_level, opts)
     result = summarize_size_wrapper(obj, nil, indent_level, opts)
   elseif is_ruinset(obj) then
     result = summarize_ruinset(obj, indent_level, opts)
-  elseif type(obj) == "table" then
     -- NEW CASE: table of ruinsets
     local all_ruinsets = true
     for _,v in pairs(obj) do
@@ -695,12 +729,15 @@ local function summarize_object(obj, indent_level, opts)
         all_ruinsets = false
         break
       end
-    end
-    if all_ruinsets then
-      if debug_utils then log(string.format("[summarize_object] TABLE OF RUINSETS detected, using foreign-style summarization")) end
-      result = summarize_foreign(obj, indent_level, opts)
+  elseif type(obj) == "table" then
+    if next(obj) then
+      result = summarize_superset(obj, indent_level, opts)
+      if result == nil then
+        if debug_utils then log(string.format("[summarize_object] RS PATH returns nil? INPUT was %s", serpent.block(obj))) end
+      end
     else
-      result = summarize_foreign(obj, indent_level, opts)
+      result = "{}"
+      if debug_utils then log(string.format("[summarize_object] EMPTY TABLE . Will return static '{}'")) end
     end
   else
     result = tostring(obj)
