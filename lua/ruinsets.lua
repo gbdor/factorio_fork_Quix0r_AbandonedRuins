@@ -1,3 +1,6 @@
+local constants = require("lua/constants")
+
+
 -- Init ruin sets (empty for now)
 ---@type table<string, RuinSet>
 local _ruin_sets = {}
@@ -11,37 +14,6 @@ function ruinsets.all()
   if debug_log then log(string.format("[all]: _ruin_sets()=%d - EXIT!", #_ruin_sets)) end
   return _ruin_sets
 end
-
-
-function ruinsets.getrandom()
-  local count = 0
-
-  -- get collection size
-  for _ in pairs(_ruin_sets) do count = count + 1   end
-
-  if count == 0 then
-    if debug_log then log(string.format("[ruinsets.getrandom()]: Empty collection, returning {} - EXIT!")) end
-    return {}
-  end
-
-  local target = math.random(count)
-  local i = 0
-
-  for _, rset in pairs(_ruin_sets) do
-    i = i + 1
-    if i == target then
-      if debug_log then log(string.format("[ruinsets.getrandom()]: Selecting index %i - EXIT!", i)) end
-      game.print(string.format("RUINSET: Selecting index %i - EXIT!", i))
-      return rset
-    end
-  end
-
-  if debug_log then log(string.format("[ruinsets.getrandom()]: Index error, returning {} - EXIT!")) end
-  return {}
-
-end
-
-
 
 -- Checks wether given ruinset name is found
 function ruinsets.isset(name)
@@ -82,8 +54,11 @@ end
 ---@return RuinSet
 function ruinsets.get(name)
   if debug_log then log(string.format("[get]: name[]='%s' - CALLED!", type(name))) end
+
   if type(name) ~= "string" then
     error(string.format("name[]='%s' is not expected type 'string'", type(name)))
+  elseif name == constants.NONE then
+    return {}
   elseif _ruin_sets[name] == nil then
     error(string.format("ruin-set with name='%s' not found", name))
   elseif table_size(_ruin_sets[name]) == 0 then
@@ -92,6 +67,15 @@ function ruinsets.get(name)
 
   if debug_log then log(string.format("[get]: _ruin_sets[%s][]='%s' - EXIT!", name, type(_ruin_sets[name]))) end
   return _ruin_sets[name]
+end
+
+
+-- Update a ruinset, overwriting the existing set with the same name
+---@param name string
+---@param ruin_sets table<string, Ruins[]>
+function ruinsets.update(name, ruin_sets)
+  if debug_log then log(string.format("[update]: name[]='%s',ruin_sets[]='%s' - CALLING add()", type(name), type(ruin_sets))) end
+  ruinsets.add(name, ruin_sets)
 end
 
 return ruinsets

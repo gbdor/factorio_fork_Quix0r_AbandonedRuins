@@ -26,7 +26,12 @@ local constants = {
 
   -- None (no ruin-set selected)
   ---@type string
-  NONE = "__none__"
+  NONE = "__none__",
+
+  --- Global ruinset name (superset of all known ruins)
+  ---@type string
+  GLOBAL_RUINSET_NAME = "All_included",
+
 }
 
 return constants
