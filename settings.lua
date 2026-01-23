@@ -30,14 +30,14 @@ data:extend({
     name = constants.CURRENT_RUIN_SET_KEY,
     setting_type = "runtime-global",
     allowed_values = {constants.NONE, constants.GLOBAL_RUINSET_NAME},
-    default_value = constants.NONE,
+    default_value = constants.GLOBAL_RUINSET_NAME,
     order = "b",
   },{
     type = "int-setting",
-    name = "ruins-min-distance-from-spawn",
+    name = "ruins-min-distance-from-spawn",   -- in tiles
     setting_type = "runtime-global",
-    default_value = 200,
-    minimum_value = 50,
+    default_value = 10,
+    minimum_value = 10,
     maximum_value = 1000000,
     order = "ba",
   },{
@@ -50,25 +50,25 @@ data:extend({
     order = "bb",
   },{
     type = "double-setting",
-    name = "ruins-small-ruin-chance",
+    name = "ruins-small-ruin-chance",   -- per chunk
     setting_type = "runtime-global",
-    default_value = 0.04,
+    default_value = 0.7,
     minimum_value = 0.0,
     maximum_value = 1.0,
     order = "c",
   },{
     type = "double-setting",
-    name = "ruins-medium-ruin-chance",
+    name = "ruins-medium-ruin-chance",  -- per chunk
     setting_type = "runtime-global",
-    default_value = 0.02,
+    default_value = 0.3,
     minimum_value = 0.0,
     maximum_value = 1.0,
     order = "ca",
   },{
     type = "double-setting",
-    name = "ruins-large-ruin-chance",
+    name = "ruins-large-ruin-chance",   -- per chunk
     setting_type = "runtime-global",
-    default_value = 0.005,
+    default_value = 0.2,
     minimum_value = 0.0,
     maximum_value = 1.0,
     order = "cb",
