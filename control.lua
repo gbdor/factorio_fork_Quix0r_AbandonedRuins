@@ -285,7 +285,7 @@ remote.add_interface("AbandonedRuins",
 
     
     if debug_log then log(string.format("[get_current_ruin_set]: current-ruin-set='%s'", settings.global[constants.CURRENT_RUIN_SET_KEY].value)) end
-    return ruinsets.get(settings.global[constants.CURRENT_RUIN_SET_KEY].value)
+    return ruinsets.get_random())
   end,
 
   -- Registers ruin-set name as exclusive to a surface

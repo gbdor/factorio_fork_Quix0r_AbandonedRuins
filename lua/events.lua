@@ -51,6 +51,7 @@ local function init()
   -- Initialize spawn changes array (isn't stored in save-game)
   if debug_log then log("[init]: Invoking spawning.init() ...") end
   spawning.init()
+  ruinsets.reset_random()
 
   -- Update debug flags
   if debug_log then log("[init]: Invoking update_debug_log() ...") end
@@ -93,8 +94,11 @@ script.on_nth_tick(spawn_tick, function(event)
   ---@type RuinQueueItem[] All currently queued ruin-queue items
   local queue_items = queue.get_ruins()
 
+
+  -- This selection method favors spawning ruins from the same set together (if multiple chunks are generated in the same N ticks)
+  --   it's a bug but we may count it as a feature
   ---@type string
-  local ruinset_name = settings.global[constants.CURRENT_RUIN_SET_KEY].value
+  local ruinset_name = utils.get_random_ruinset()
 
   if debug_on_tick then log(string.format("[on_tick]: queue_items[]='%s',ruinset_name='%s'", type(queue_items), ruinset_name)) end
 
