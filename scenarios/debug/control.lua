@@ -4,6 +4,7 @@ local spawning = require("__AbandonedRuins_updated_fork__/lua/spawning")
 
 -- Enable debug log by default
 settings.global[constants.ENABLE_DEBUG_LOG_KEY].value = true
+debug_log = true
 
 ---@param center MapPosition
 ---@param half_size number

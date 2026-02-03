@@ -1,6 +1,3 @@
-local constants = require("lua/constants")
-
-
 -- Init ruin sets (empty for now)
 ---@type table<string, RuinSet>
 local _ruin_sets = {}
@@ -54,11 +51,8 @@ end
 ---@return RuinSet
 function ruinsets.get(name)
   if debug_log then log(string.format("[get]: name[]='%s' - CALLED!", type(name))) end
-
   if type(name) ~= "string" then
     error(string.format("name[]='%s' is not expected type 'string'", type(name)))
-  elseif name == constants.NONE then
-    return {}
   elseif _ruin_sets[name] == nil then
     error(string.format("ruin-set with name='%s' not found", name))
   elseif table_size(_ruin_sets[name]) == 0 then
@@ -67,15 +61,6 @@ function ruinsets.get(name)
 
   if debug_log then log(string.format("[get]: _ruin_sets[%s][]='%s' - EXIT!", name, type(_ruin_sets[name]))) end
   return _ruin_sets[name]
-end
-
-
--- Update a ruinset, overwriting the existing set with the same name
----@param name string
----@param ruin_sets table<string, Ruins[]>
-function ruinsets.update(name, ruin_sets)
-  if debug_log then log(string.format("[update]: name[]='%s',ruin_sets[]='%s' - CALLING add()", type(name), type(ruin_sets))) end
-  ruinsets.add(name, ruin_sets)
 end
 
 return ruinsets

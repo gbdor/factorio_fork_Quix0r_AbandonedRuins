@@ -4,14 +4,9 @@ local ruinsets = require("lua/ruinsets")
 local spawning = require("lua/spawning")
 local surfaces = require("lua/surfaces")
 local queue = require("lua/queue")
-local utils = require("lua/utilities")
-
 
 ---@type number
 local spawn_tick = settings.global[constants.SPAWN_TICK_SECONDS_KEY].value
-
----@type bool Set this to false to have mod info prited to chat (once) at next game tick 
-local is_welcome_already_printed = false
 
 local on_entity_force_changed_event = script.generate_event_name()
 
@@ -19,24 +14,6 @@ local function update_debug_log()
   debug_log = settings.global[constants.ENABLE_DEBUG_LOG_KEY].value
   debug_on_tick = settings.global[constants.ENABLE_DEBUG_ON_TICK_KEY].value
   utils.output_message(string.format("Ruins: debug log is now: debug=%s,on_tick=%s", debug_log, debug_on_tick))
-end
-
-local function welcomeprint()
-  current_ruinset_name =     settings.global[constants.CURRENT_RUIN_SET_KEY].value
-
-  if debug_log then 
-    log(string.format("[welcomeprint] Current ruin set is %s (%s)", current_ruinset_name, utils.dump_ruin_set(ruinsets.get(current_ruinset_name))))
-    log(string.format("[welcomeprint] All known ruinsets (SERPENT): %s", serpent.block(ruinsets.all())))
-    log(string.format("[welcomeprint] All known ruinsets: %s", utils.dump_ruin_set(ruinsets.all(), {verbose=true})))
-  end
-
-  local msg = string.format("[Abandoned Ruins] Using ruin set '%s' containing %s", current_ruinset_name, utils.dump_ruin_set(ruinsets.get(current_ruinset_name))      )
-
-  if (game) then
-    game.print(msg)
-  else
-    log(string.format("[Abandoned Ruins] WARN: cannot access game object to print welcome message\n%s", msg))
-  end
 end
 
 local function init()
@@ -56,16 +33,11 @@ local function init()
   if debug_log then log("[init]: Invoking update_debug_log() ...") end
   update_debug_log()
 
-  -- ask for welcome print next time a tick is run
-  is_welcome_already_printed = false
-
   ---@type boolean
   storage.spawn_ruins = storage.spawn_ruins or true
 
   if debug_log then log("[init]: EXIT!") end
 end
-
-
 
 script.on_init(init)
 script.on_load(init)
@@ -74,21 +46,12 @@ script.on_event(defines.events.on_player_created, update_debug_log)
 script.on_event(defines.events.on_runtime_mod_setting_changed, init)
 
 script.on_event(defines.events.on_force_created, function()
-
   -- Sets up the diplomacy for all forces, not just the newly created one.
   utils.set_enemy_force_diplomacy(utils.get_enemy_force(), not settings.global["ruins-enemy-not-cease-fire"].value)
-
-  -- ask for welcome print next time a tick is run
-  is_welcome_already_printed = false
 end)
 
 script.on_nth_tick(spawn_tick, function(event)
   if debug_on_tick then log(string.format("[on_tick]: event.tick=%d - CALLED!", event.tick)) end
-
-  if is_welcome_already_printed == false then
-    welcomeprint()
-    is_welcome_already_printed = true
-  end
 
   ---@type RuinQueueItem[] All currently queued ruin-queue items
   local queue_items = queue.get_ruins()
